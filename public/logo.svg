@@ -1,0 +1,10 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 极简的黑色底板，无圆角 -->
+  <rect width="512" height="512" fill="#09090B"/>
+  
+  <!-- 左下到右上：品牌蓝色线条 -->
+  <path d="M152 360L360 152" stroke="#3B82F6" stroke-width="64" stroke-linecap="round"/>
+  
+  <!-- 左上到右下：主干白色线条，压在上方更具立体感 -->
+  <path d="M152 152L360 360" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
+</svg>

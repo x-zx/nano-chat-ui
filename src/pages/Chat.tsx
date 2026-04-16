@@ -1,0 +1,178 @@
+import { ChatInput } from "@/components/chat/ChatInput";
+import { ModelSelector } from "@/components/chat/ModelSelector";
+import { ChatMessage } from "@/components/chat/ChatMessage";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useChatStore } from "@/store/chat";
+import { fetchOpenAIChatStream } from "@/lib/openai";
+import { useMemo, useState, useRef, useEffect } from "react";
+import { MoreHorizontal, Download, PanelLeftOpen, SquarePen } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useTranslation } from "react-i18next";
+import { MobileSidebar } from "@/components/layout/Sidebar";
+import { useSettingsStore } from "@/store/settings";
+
+export function Chat() {
+  const { t } = useTranslation();
+  const { sessions, active_session_id, updateMessage, createSession } = useChatStore();
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { sidebar_collapsed, setSettings } = useSettingsStore();
+
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.session_id === active_session_id),
+    [sessions, active_session_id]
+  );
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [activeSession?.messages?.length]);
+
+  const handleDownloadMd = () => {
+    if (!activeSession) return;
+    
+    let mdContent = `# ${activeSession.title || 'Chat History'}\n\n`;
+    
+    activeSession.messages.forEach((msg) => {
+      const roleName = msg.role === 'user' ? 'User' : 'Assistant';
+      mdContent += `### ${roleName}\n\n`;
+      mdContent += `${msg.message_content}\n\n`;
+    });
+
+    const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeSession.title || 'chat'}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleRetry = async (messageId: string) => {
+    if (!activeSession || !active_session_id || isLoading) return;
+    
+    // Find the message index to retry
+    const messageIndex = activeSession.messages.findIndex(m => m.message_id === messageId);
+    if (messageIndex === -1) return;
+    
+    // Only allow retrying assistant messages
+    const messageToRetry = activeSession.messages[messageIndex];
+    if (messageToRetry.role !== 'assistant') return;
+
+    setIsLoading(true);
+
+    // Get context up to this message (excluding this message itself)
+    const contextMessages = activeSession.messages.slice(0, messageIndex);
+
+    // Clear the current message content
+    updateMessage(active_session_id, messageId, "");
+
+    await fetchOpenAIChatStream(
+      contextMessages,
+      (textChunk, metadata) => {
+        updateMessage(active_session_id, messageId, textChunk, metadata);
+      },
+      () => {
+        setIsLoading(false);
+      },
+      (error: Error) => {
+        updateMessage(active_session_id, messageId, `**Error:** ${error.message}`);
+        setIsLoading(false);
+      }
+    );
+  };
+
+  return (
+    <div className="flex-1 flex flex-col h-full relative min-h-0 overflow-hidden">
+      {/* Header Area */}
+      <header className="absolute top-0 left-0 right-0 z-10 p-3 md:p-4 flex items-center justify-between bg-gradient-to-b from-background via-background/80 to-transparent pointer-events-none">
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <MobileSidebar />
+          {sidebar_collapsed && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="hidden md:flex h-8 w-8 rounded-full"
+              onClick={() => setSettings({ sidebar_collapsed: false })}
+              title={t('sidebar.expand', '展开侧边栏')}
+            >
+              <PanelLeftOpen className="h-4 w-4 text-foreground/70" />
+            </Button>
+          )}
+          <ModelSelector />
+        </div>
+        <div className="pointer-events-auto flex items-center gap-1">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="md:hidden h-8 w-8 rounded-full"
+            onClick={() => createSession()}
+            title={t('sidebar.new_chat', '新对话')}
+          >
+            <SquarePen className="h-4 w-4 text-foreground/70" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <MoreHorizontal className="h-4 w-4 text-foreground/70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={handleDownloadMd} disabled={!activeSession || activeSession.messages.length === 0} className="cursor-pointer">
+                <Download className="mr-2 h-4 w-4" />
+                <span>{t('chat.download_md', '下载对话记录 (.md)')}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+
+      <ScrollArea className="flex-1 min-h-0 px-4 md:px-6 lg:px-8">
+        <div className="w-full max-w-3xl mx-auto pt-20 flex flex-col min-h-full">
+          {!activeSession || activeSession.messages.length === 0 ? (
+            <div className="flex flex-col items-center justify-center mt-[20vh] text-center space-y-4">
+                <h2 className="text-2xl font-normal">{t('chat.how_can_i_help', 'How can I help you today?')}</h2>
+              </div>
+          ) : (
+            <div className="space-y-6">
+              {activeSession.messages.map((msg, index) => (
+                <ChatMessage 
+                  key={msg.message_id}
+                  role={msg.role}
+                  content={msg.message_content}
+                  images={msg.images}
+                  attachments={msg.attachments}
+                  usage={msg.usage}
+                  model={msg.model}
+                  onRetry={msg.role === 'assistant' && !isLoading ? () => handleRetry(msg.message_id) : undefined}
+                  onEdit={(newContent) => updateMessage(activeSession.session_id, msg.message_id, newContent)}
+                  isLast={index === activeSession.messages.length - 1}
+                />
+              ))}
+            </div>
+          )}
+          {/* Spacer to prevent input from covering messages */}
+          <div className="h-56 md:h-64 shrink-0" ref={messagesEndRef} />
+        </div>
+      </ScrollArea>
+
+      {/* Input Area anchored to bottom */}
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background to-transparent pt-10 pointer-events-none">
+        <div className="pointer-events-auto">
+          <ChatInput />
+        </div>
+      </div>
+    </div>
+  );
+}

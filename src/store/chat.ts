@@ -1,0 +1,164 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { localforageStorage } from './storage';
+import { v4 as uuidv4 } from 'uuid';
+
+// Message structure definition
+export interface Message {
+  message_id: string;
+  role: 'user' | 'assistant' | 'system';
+  message_content: string;
+  images?: string[]; // Supports multiple Base64 format image attachments
+  attachments?: {
+    id: string;
+    name: string;    type: string;
+    content: string; // Text content or Base64 fallback
+    is_text: boolean; // Whether successfully converted to text
+  }[];
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+  };
+  model?: string;
+  created_at: number; // Timestamp
+}
+
+// Session structure definition
+export interface Session {
+  session_id: string;
+  title: string;
+  messages: Message[];
+  created_at: number;
+  updated_at: number;
+  is_pinned: boolean; // Whether pinned to top
+}
+
+// Chat state storage definition
+interface ChatState {
+  sessions: Session[];
+  active_session_id: string | null;
+  // Session management operations
+  createSession: () => string;
+  setActiveSession: (id: string) => void;
+  deleteSession: (id: string) => void;
+  updateSessionTitle: (id: string, title: string) => void;
+  togglePinSession: (id: string) => void;
+  clearAllSessions: () => void;
+  // Message operations
+  addMessage: (sessionId: string, message: Omit<Message, 'message_id' | 'created_at'>) => string;
+  updateMessage: (sessionId: string, messageId: string, content: string, metadata?: Partial<Message>) => void;
+  clearMessages: (sessionId: string) => void;
+}
+
+export const useChatStore = create<ChatState>()(
+  persist(
+    (set) => ({
+      sessions: [],
+      active_session_id: null,
+
+      // Create new session
+      createSession: () => {
+        const newSession: Session = {
+          session_id: uuidv4(),
+          title: 'New Chat',
+          messages: [],
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          is_pinned: false,
+        };
+        set((state) => ({
+          sessions: [newSession, ...state.sessions],
+          active_session_id: newSession.session_id,
+        }));
+        return newSession.session_id;
+      },
+
+      // Set current active session
+      setActiveSession: (id) => set({ active_session_id: id }),
+
+      // Delete session
+      deleteSession: (id) => set((state) => {
+        const remainingSessions = state.sessions.filter(s => s.session_id !== id);
+        return {
+          sessions: remainingSessions,
+          // If the active session is deleted, automatically switch to the next one or set to null
+          active_session_id: state.active_session_id === id 
+            ? (remainingSessions.length > 0 ? remainingSessions[0].session_id : null) 
+            : state.active_session_id
+        };
+      }),
+
+      // Update session title
+      updateSessionTitle: (id, title) => set((state) => ({
+        sessions: state.sessions.map(s => 
+          s.session_id === id ? { ...s, title, updated_at: Date.now() } : s
+        )
+      })),
+
+      // Toggle pinned status
+      togglePinSession: (id) => set((state) => {
+        const session = state.sessions.find(s => s.session_id === id);
+        if (!session) return state;
+        
+        const updatedSessions = state.sessions.map(s => 
+          s.session_id === id ? { ...s, is_pinned: !s.is_pinned } : s
+        );
+
+        // Sort: pinned first, then by updated_at
+        return {
+          sessions: updatedSessions.sort((a, b) => {
+            if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
+            return b.updated_at - a.updated_at;
+          })
+        };
+      }),
+
+      // Clear all sessions
+      clearAllSessions: () => set({ sessions: [], active_session_id: null }),
+
+      // Add message
+      addMessage: (sessionId, message) => {
+        const messageId = uuidv4();
+        set((state) => ({
+          sessions: state.sessions.map(s => 
+            s.session_id === sessionId 
+              ? { 
+                  ...s, 
+                  messages: [...s.messages, { ...message, message_id: messageId, created_at: Date.now() }],
+                  updated_at: Date.now()
+                } 
+              : s
+          )
+        }));
+        return messageId;
+      },
+
+      // Update message
+      updateMessage: (sessionId, messageId, content, metadata) => set((state) => ({
+        sessions: state.sessions.map(s => 
+          s.session_id === sessionId 
+            ? { 
+                ...s, 
+                messages: s.messages.map(m => 
+                  m.message_id === messageId ? { ...m, message_content: content, ...metadata } : m
+                ),
+                updated_at: Date.now()
+              } 
+            : s
+        )
+      })),
+
+      // Clear all messages in a session
+      clearMessages: (sessionId) => set((state) => ({
+        sessions: state.sessions.map(s => 
+          s.session_id === sessionId ? { ...s, messages: [], updated_at: Date.now() } : s
+        )
+      })),
+    }),
+    {
+      name: 'x-chat-sessions', // Storage key name in IndexedDB
+      storage: createJSONStorage(() => localforageStorage),
+    }
+  )
+);

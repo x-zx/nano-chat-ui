@@ -1,73 +1,63 @@
-# React + TypeScript + Vite
+# X Chat
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+X Chat is a modern, feature-rich web-based AI chat interface built with React, TypeScript, and Vite. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a clean UI, file attachment support, voice recognition, and more.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Multi-Model Support**: Switch between different AI models easily.
+- **Rich Markdown Rendering**: Support for GFM, code highlighting, and Mermaid diagrams.
+- **File & Image Attachments**: Upload images or documents (PDF, Docx, TXT) to provide context to the AI.
+- **Voice Recognition (STT)**: Use your browser's Web Speech API or OpenAI's Whisper API for voice input.
+- **Session Management**: Create, rename, delete, and pin chat sessions.
+- **Internationalization**: Support for English and Chinese.
+- **Themes**: Light, dark, and system theme support.
+- **Persistent Storage**: Uses `localforage` for reliable local data persistence.
 
-## React Compiler
+## 🚀 Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Prerequisites
 
-## Expanding the ESLint configuration
+- Node.js (v18 or later)
+- npm or yarn
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Installation
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/x-chat.git
+   cd x-chat
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+3. Configure environment variables:
+   Copy `.env.example` to `.env` and fill in your API keys and preferred defaults.
+   ```bash
+   cp .env.example .env
+   ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🛠️ Configuration
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+You can customize the application behavior using environment variables. See `.env.example` for details on available options like `DEFAULT_BASE_URL`, `DEFAULT_MODEL_NAME`, and `DEFAULT_SYSTEM_PROMPT`.
+
+## 📦 Tech Stack
+
+- **Frontend**: [React](https://reactjs.org/), [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/), [Shadcn/UI](https://ui.shadcn.com/)
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Persistence**: [localforage](https://github.com/localForage/localForage)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **I18n**: [react-i18next](https://react.i18next.com/)
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
