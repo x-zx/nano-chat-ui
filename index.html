@@ -3,10 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>x-chat</title>
-  </head>
-  <style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
     #root-loading {
       position: fixed;
       inset: 0;
@@ -16,7 +14,6 @@
       justify-content: center;
       background-color: #ffffff;
       z-index: 9999;
-      font-family: 'Geist', system-ui, -apple-system, sans-serif;
     }
     
     @media (prefers-color-scheme: dark) {
@@ -47,12 +44,15 @@
       100% { transform: rotate(360deg); }
     }
   </style>
-  <body>
+  <title>x-chat</title>
+</head>
+<body>
     <div id="root">
       <div id="root-loading">
         <div class="loading-spinner"></div>
       </div>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- 使用 defer 延迟加载 JavaScript，让 HTML 优先渲染完成 -->
+    <script type="module" src="/src/main.tsx" defer></script>
   </body>
 </html>
