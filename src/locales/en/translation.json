@@ -8,7 +8,7 @@
     "base_url": "Base URL",
     "models": "Models List",
     "models_desc": "Comma-separated model IDs, e.g., gpt-3.5-turbo,gpt-4o. Leave empty to show all available models.",
-    "model_name": "Default Model",
+    "model": "Default Model",
     "system_prompt": "System Prompt",
     "system_prompt_placeholder": "You are a helpful assistant...",
     "system_prompt_desc": "Customize the assistant's behavior and system-level prompt.",

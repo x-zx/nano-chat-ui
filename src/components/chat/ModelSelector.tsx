@@ -17,7 +17,7 @@ const PREDEFINED_MODELS = [
 const CACHE_KEY = 'x-chat-api-models-cache';
 
 export function ModelSelector() {
-  const { model_name, models: settingsModels, setSettings } = useSettingsStore();
+  const { model, models: settingsModels, setSettings } = useSettingsStore();
   const [apiModels, setApiModels] = useState<{ id: string; name?: string }[]>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -77,11 +77,11 @@ export function ModelSelector() {
   }, [settingsModels, apiModels]);
 
   const handleSelect = (modelId: string) => {
-    setSettings({ model_name: modelId });
+    setSettings({ model: modelId });
   };
 
   // Find a matching model for the current selection
-  const currentModelDisplay = displayModels.find(m => m.id === model_name)?.name || model_name;
+  const currentModelDisplay = displayModels.find(m => m.id === model)?.name || model;
 
   return (
     <DropdownMenu>
@@ -100,17 +100,17 @@ export function ModelSelector() {
         <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground mb-1">
           Model
         </div>
-        {displayModels.map((model) => (
+        {displayModels.map((modelItem) => (
           <DropdownMenuItem
-            key={model.id}
-            onClick={() => handleSelect(model.id)}
+            key={modelItem.id}
+            onClick={() => handleSelect(modelItem.id)}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
-              model_name === model.id ? "bg-primary/10 text-primary focus:bg-primary/15" : "focus:bg-muted"
+              model === modelItem.id ? "bg-primary/10 text-primary focus:bg-primary/15" : "focus:bg-muted"
             }`}
           >
             <div className="flex flex-col">
-              <span className="font-medium">{model.name}</span>
-              <span className="text-xs opacity-60 truncate max-w-[240px]">{model.id}</span>
+              <span className="font-medium">{modelItem.name}</span>
+              <span className="text-xs opacity-60 truncate max-w-[240px]">{modelItem.id}</span>
             </div>
           </DropdownMenuItem>
         ))}

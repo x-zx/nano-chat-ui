@@ -8,7 +8,7 @@
 ### 1. 基础聊天与会话管理 (Session & Chat)
 - **多会话管理**：支持新建、删除、重命名、置顶会话，历史记录按时间线（今天、昨天、过去7天等）进行分组。
 - **上下文管理**：支持单条消息重新生成、编辑、复制、删除。
-- **自定义配置**：支持配置自定义的 `api_key`、`base_url`（OpenAI 协议兼容接口）、模型选择（`model_name`）及系统提示词（`system_prompt`）。
+- **自定义配置**：支持配置自定义的 `api_key`、`base_url`（OpenAI 协议兼容接口）、模型选择（`model`）及系统提示词（`system_prompt`）。
 
 ### 2. 多模态输入与处理 (Input & Attachments)
 - **语音输入**：支持在输入框通过麦克风录音，并使用 Web Speech API 或 Whisper 接口进行语音转文本（Speech-to-Text）。

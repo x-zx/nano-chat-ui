@@ -8,7 +8,7 @@ export async function fetchOpenAIChatStream(
   onDone: () => void,
   onError: (error: Error) => void
 ) {
-  const { api_key, base_url, model_name, system_prompt } = useSettingsStore.getState();
+  const { api_key, base_url, model, system_prompt } = useSettingsStore.getState();
 
   if (!api_key) {
     onError(new Error(i18n.t("chat.api_key_not_configured")));
@@ -78,7 +78,7 @@ export async function fetchOpenAIChatStream(
         Authorization: `Bearer ${api_key}`,
       },
       body: JSON.stringify({
-        model: model_name,
+        model: model,
         messages: formattedMessages,
         stream: true,
         stream_options: { include_usage: true },
@@ -162,7 +162,7 @@ export async function fetchOpenAIModels(): Promise<{ id: string; name?: string }
 }
 
 export async function generateChatTitle(firstMessage: string): Promise<string> {
-  const { api_key, base_url, model_name, task_model } = useSettingsStore.getState();
+  const { api_key, base_url, model, task_model } = useSettingsStore.getState();
 
   if (!api_key) {
     throw new Error(i18n.t("chat.api_key_not_configured"));
@@ -175,7 +175,7 @@ export async function generateChatTitle(firstMessage: string): Promise<string> {
       Authorization: `Bearer ${api_key}`,
     },
     body: JSON.stringify({
-      model: task_model || model_name,
+      model: task_model || model,
       messages: [
         {
           role: "system",

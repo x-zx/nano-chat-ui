@@ -6,7 +6,7 @@ import { localforageStorage } from './storage';
 interface SettingsState {
   api_key: string;
   base_url: string;
-  model_name: string; // Previously default model, kept for ModelSelector primary chat model
+  model: string; // Previously default model, kept for ModelSelector primary chat model
   models: string; // Comma-separated list of models
   task_model: string; // Model used for tasks like title generation
   system_prompt: string;
@@ -29,11 +29,14 @@ interface SettingsState {
   resetSettings: () => void;
 }
 
+const defaultModels = import.meta.env.DEFAULT_MODELS || '';
+const firstModel = defaultModels.split(',')[0].trim();
+
 const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   api_key: '',
   base_url: import.meta.env.DEFAULT_BASE_URL || 'https://api.openai.com/v1',
-  model_name: import.meta.env.DEFAULT_MODEL_NAME || 'gpt-4o',
-  models: import.meta.env.DEFAULT_MODELS || '', // Default empty, shows all models
+  model: firstModel || import.meta.env.DEFAULT_MODEL_NAME || 'gpt-4o',
+  models: defaultModels,
   task_model: import.meta.env.DEFAULT_TASK_MODEL || '', // Default empty, use primary model
   system_prompt: import.meta.env.DEFAULT_SYSTEM_PROMPT || 'You are a helpful assistant.',
   auto_generate_title: true,

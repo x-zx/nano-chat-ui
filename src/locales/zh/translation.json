@@ -8,7 +8,7 @@
     "base_url": "接口地址 (Base URL)",
     "models": "模型列表 (Models)",
     "models_desc": "逗号分隔的模型 ID，例如: gpt-3.5-turbo,gpt-4o。留空则展示接口返回的所有模型。",
-    "model_name": "默认模型 (Default Model)",
+    "model": "默认模型 (Default Model)",
     "system_prompt": "系统提示词 (System Prompt)",
     "system_prompt_placeholder": "你是一个有用的助手...",
     "system_prompt_desc": "自定义助手的行为和系统级提示词。",
