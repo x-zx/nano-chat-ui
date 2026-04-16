@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowUp, Mic, Paperclip, X, Square, FileText } from "lucide-react";
+import { ArrowUp, Mic, Paperclip, X, Square, FileText, ImagePlus, Wrench } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useChatStore } from "@/store/chat";
 import { useSettingsStore } from "@/store/settings";
@@ -8,6 +8,7 @@ import { fetchOpenAIChatStream, fetchOpenAITranscription, generateChatTitle } fr
 import { parseFileToMarkdown } from "@/lib/file-parser";
 import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "react-i18next";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 // Type definitions for Web Speech API
 interface SpeechRecognitionEvent {
@@ -56,6 +57,7 @@ export function ChatInput() {
   const [isComposing, setIsComposing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedAttachments, setSelectedAttachments] = useState<{id: string; name: string; type: string; content: string; is_text: boolean}[]>([]);
   
@@ -285,6 +287,7 @@ export function ChatInput() {
     // 4. Fetch stream
     await fetchOpenAIChatStream(
       contextMessages,
+      selectedTools,
       (textChunk, metadata) => {
         updateMessage(target_session_id!, assistantMessageId, textChunk, metadata);
       },
@@ -388,6 +391,48 @@ export function ChatInput() {
             >
               {isRecording ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
             </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 rounded-full text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                  title={t('chat.tools', '工具')}
+                >
+                  <Wrench className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-40">
+                <DropdownMenuItem 
+                  onClick={() => {
+                    if (!selectedTools.includes('generate_image')) {
+                      setSelectedTools([...selectedTools, 'generate_image']);
+                    }
+                  }}
+                  disabled={selectedTools.includes('generate_image')}
+                >
+                  <ImagePlus className="w-4 h-4 mr-2" />
+                  {t('chat.tool_generate_image', '制作图片')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {selectedTools.map(tool => (
+              <div 
+                key={tool} 
+                className="flex items-center gap-1.5 text-blue-500 dark:text-blue-400 text-sm font-medium animate-in fade-in zoom-in-95 px-1"
+              >
+                {tool === 'generate_image' && <ImagePlus className="w-4 h-4" />}
+                <span>{tool === 'generate_image' ? t('chat.tool_generate_image', '制作图片') : tool}</span>
+                <button 
+                  onClick={() => setSelectedTools(selectedTools.filter(t => t !== tool))} 
+                  className="hover:bg-blue-500/10 rounded-full p-0.5 transition-colors ml-0.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
           </div>
           
           <Button 

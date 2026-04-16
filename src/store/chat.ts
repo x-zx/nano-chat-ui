@@ -8,6 +8,7 @@ export interface Message {
   message_id: string;
   role: 'user' | 'assistant' | 'system';
   message_content: string;
+  reasoning_content?: string;
   images?: string[]; // Supports multiple Base64 format image attachments
   attachments?: {
     id: string;

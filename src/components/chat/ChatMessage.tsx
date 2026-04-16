@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 interface ChatMessageProps {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  reasoning_content?: string;
   images?: string[];
   attachments?: Message['attachments'];
   usage?: Message['usage'];
@@ -73,19 +74,30 @@ const markdownComponents: import('react-markdown').Components = {
   ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
   li: ({ children }) => <li className="leading-normal">{children}</li>,
+  img: ({ src, alt }) => {
+    if (!src) return null;
+    return (
+      <img 
+        src={src} 
+        alt={alt || 'image'} 
+        className="max-w-full rounded-xl border shadow-sm my-4" 
+        loading="lazy"
+      />
+    );
+  },
 };
 
 const remarkPluginsList = [remarkGfm];
 const rehypePluginsList = [rehypeRaw, rehypeHighlight];
 
-export function ChatMessage({ role, content, images, attachments, usage, model, onRetry, onEdit, isLast }: ChatMessageProps) {
+export function ChatMessage({ role, content, reasoning_content, images, attachments, usage, model, onRetry, onEdit, isLast }: ChatMessageProps) {
   const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(content);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isUser = role === 'user';
-  const isWaiting = !isUser && !content;
+  const isWaiting = !isUser && !content && !reasoning_content && (!images || images.length === 0);
 
   useEffect(() => {
     setEditContent(content);
@@ -204,15 +216,45 @@ export function ChatMessage({ role, content, images, attachments, usage, model, 
                 <div className="w-3.5 h-3.5 rounded-full bg-foreground animate-gpt-pulse"></div>
               </div>
             ) : (
-              <div className="prose prose-p:leading-relaxed dark:prose-invert max-w-none prose-pre:bg-transparent prose-pre:p-0 prose-pre:m-0 overflow-hidden break-words">
-                <MemoizedReactMarkdown
-                  remarkPlugins={remarkPluginsList}
-                  rehypePlugins={rehypePluginsList}
-                  components={markdownComponents}
-                >
-                  {content}
-                </MemoizedReactMarkdown>
-              </div>
+              <>
+                {reasoning_content && (
+                  <details className="mb-4 rounded-lg border border-border/50 bg-muted/30 [&_summary::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+                      <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[9px] opacity-70">i</span>
+                      {t('chat.thinking_process', 'Thinking Process')}
+                    </summary>
+                    <div className="border-t border-border/50 px-4 py-3 text-sm text-muted-foreground/80 whitespace-pre-wrap font-mono break-words">
+                      {reasoning_content}
+                    </div>
+                  </details>
+                )}
+                {images && images.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {images.map((img, i) => (
+                      <img 
+                        key={i} 
+                        src={img} 
+                        alt="Generated" 
+                        className="max-w-full rounded-xl border shadow-sm" 
+                        loading="lazy"
+                      />
+                    ))}
+                  </div>
+                )}
+                <div className="prose prose-p:leading-relaxed dark:prose-invert max-w-none prose-pre:bg-transparent prose-pre:p-0 prose-pre:m-0 overflow-hidden break-words">
+                  <MemoizedReactMarkdown
+                    remarkPlugins={remarkPluginsList}
+                    rehypePlugins={rehypePluginsList}
+                    components={markdownComponents}
+                    urlTransform={(value: string) => {
+                      if (value.startsWith('data:image/')) return value;
+                      return value;
+                    }}
+                  >
+                    {content}
+                  </MemoizedReactMarkdown>
+                </div>
+              </>
             )}
 
             {/* Actions */}

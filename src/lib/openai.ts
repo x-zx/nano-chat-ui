@@ -4,11 +4,12 @@ import i18n from "@/i18n";
 
 export async function fetchOpenAIChatStream(
   messages: Pick<Message, 'role' | 'message_content' | 'images' | 'attachments'>[],
-  onChunk: (text: string, metadata?: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string }) => void,
+  selectedTools: string[],
+  onChunk: (text: string, metadata?: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string, images?: string[] }) => void,
   onDone: () => void,
   onError: (error: Error) => void
 ) {
-  const { api_key, base_url, model, system_prompt } = useSettingsStore.getState();
+  const { api_key, base_url, model, system_prompt, image_generation_model } = useSettingsStore.getState();
 
   if (!api_key) {
     onError(new Error(i18n.t("chat.api_key_not_configured")));
@@ -70,6 +71,35 @@ export async function fetchOpenAIChatStream(
     }),
   ];
 
+  const requestBody: Record<string, unknown> = {
+    model: model,
+    messages: formattedMessages,
+    stream: true,
+    stream_options: { include_usage: true },
+  };
+
+  if (selectedTools.includes('generate_image')) {
+    requestBody.tools = [
+      {
+        type: "function",
+        function: {
+          name: "generate_image",
+          description: "Generate an image based on the user's prompt.",
+          parameters: {
+            type: "object",
+            properties: {
+              prompt: {
+                type: "string",
+                description: "The detailed prompt for image generation.",
+              },
+            },
+            required: ["prompt"],
+          },
+        },
+      },
+    ];
+  }
+
   try {
     const response = await fetch(`${base_url.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
@@ -77,12 +107,7 @@ export async function fetchOpenAIChatStream(
         "Content-Type": "application/json",
         Authorization: `Bearer ${api_key}`,
       },
-      body: JSON.stringify({
-        model: model,
-        messages: formattedMessages,
-        stream: true,
-        stream_options: { include_usage: true },
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
@@ -96,19 +121,26 @@ export async function fetchOpenAIChatStream(
     const decoder = new TextDecoder("utf-8");
     let done = false;
     let accumulatedText = "";
+    let accumulatedReasoning = "";
+    let accumulatedToolArguments = "";
+    let toolName = "";
+    let buffer = "";
 
     while (!done) {
       const { value, done: readerDone } = await reader.read();
       done = readerDone;
       if (value) {
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split("\n");
-        for (const line of lines) {
+        buffer += decoder.decode(value, { stream: true });
+        let newlineIndex;
+        while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, newlineIndex).trim();
+          buffer = buffer.slice(newlineIndex + 1);
+
           if (line.startsWith("data: ") && line !== "data: [DONE]") {
             try {
               const data = JSON.parse(line.slice(6));
               
-              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string } = {};
+              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string } = {};
               if (data.usage) {
                 metadata.usage = data.usage;
               }
@@ -116,22 +148,109 @@ export async function fetchOpenAIChatStream(
                 metadata.model = data.model;
               }
 
-              const content = data.choices?.[0]?.delta?.content;
-              if (content) {
-                accumulatedText += content;
+              const delta = data.choices?.[0]?.delta;
+              let hasNewContent = false;
+              
+              if (delta) {
+                if (delta.tool_calls?.[0]?.function) {
+                  const func = delta.tool_calls[0].function;
+                  if (func.name) {
+                    toolName = func.name;
+                  }
+                  if (func.arguments) {
+                    accumulatedToolArguments += func.arguments;
+                  }
+                }
+                if (delta.reasoning_content) {
+                  accumulatedReasoning += delta.reasoning_content;
+                  metadata.reasoning_content = accumulatedReasoning;
+                  hasNewContent = true;
+                }
+                if (delta.content) {
+                  accumulatedText += delta.content;
+                  hasNewContent = true;
+                }
               }
               
-              if (content !== undefined || Object.keys(metadata).length > 0) {
+              if (hasNewContent || Object.keys(metadata).length > 0) {
+                if (accumulatedReasoning && !metadata.reasoning_content) {
+                  metadata.reasoning_content = accumulatedReasoning;
+                }
                 onChunk(accumulatedText, Object.keys(metadata).length > 0 ? metadata : undefined);
               }
             } catch {
-              // Ignore parsing errors for incomplete chunks
               console.warn("Failed to parse chunk", line);
             }
           }
         }
       }
     }
+    
+    if (buffer.trim().startsWith("data: ") && buffer.trim() !== "data: [DONE]") {
+      try {
+        const data = JSON.parse(buffer.trim().slice(6));
+        const delta = data.choices?.[0]?.delta;
+        if (delta?.tool_calls?.[0]?.function) {
+          const func = delta.tool_calls[0].function;
+          if (func.name) toolName = func.name;
+          if (func.arguments) accumulatedToolArguments += func.arguments;
+        }
+        if (delta?.reasoning_content) accumulatedReasoning += delta.reasoning_content;
+        if (delta?.content) accumulatedText += delta.content;
+        onChunk(accumulatedText, accumulatedReasoning ? { reasoning_content: accumulatedReasoning } : undefined);
+      } catch {
+        console.warn("Failed to parse final chunk", buffer);
+      }
+    }
+    
+    if (toolName === "generate_image" && accumulatedToolArguments) {
+      try {
+        const args = JSON.parse(accumulatedToolArguments);
+        if (args.prompt) {
+          const loadingText = `\n\n_正在生成图片..._\n`;
+          onChunk(accumulatedText + loadingText);
+          
+          const imgResponse = await fetch(`${base_url.replace(/\/$/, "")}/images/generations`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${api_key}`,
+            },
+            body: JSON.stringify({
+              model: image_generation_model || "gpt-image-1.5",
+              prompt: args.prompt,
+              n: 1,
+              size: "1024x1024",
+            }),
+          });
+          
+          if (!imgResponse.ok) {
+            const errBody = await imgResponse.json().catch(() => ({}));
+            throw new Error(errBody.error?.message || `Image API failed: ${imgResponse.status}`);
+          }
+          
+          const imgData = await imgResponse.json();
+          const imageObj = imgData.data?.[0];
+          let imageUrl = imageObj?.url;
+          
+          if (!imageUrl && imageObj?.b64_json) {
+            imageUrl = `data:image/png;base64,${imageObj.b64_json}`;
+          }
+
+          if (imageUrl) {
+            onChunk(accumulatedText, { images: [imageUrl] });
+          } else {
+            accumulatedText += `\n\n*图片生成失败: 未获取到图片地址*\n`;
+            onChunk(accumulatedText);
+          }
+        }
+      } catch (e) {
+        console.error("Image generation tool failed", e);
+        accumulatedText += `\n\n*图片生成失败: ${e instanceof Error ? e.message : String(e)}*\n`;
+        onChunk(accumulatedText);
+      }
+    }
+
     onDone();
   } catch (error: unknown) {
     onError(error instanceof Error ? error : new Error(String(error)));

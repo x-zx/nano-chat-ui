@@ -75,22 +75,28 @@ export function Chat() {
     // Get context up to this message (excluding this message itself)
     const contextMessages = activeSession.messages.slice(0, messageIndex);
 
-    // Clear the current message content
-    updateMessage(active_session_id, messageId, "");
+    // Clear the current message content and metadata
+    updateMessage(active_session_id, messageId, "", { reasoning_content: undefined, usage: undefined, model: undefined });
 
-    await fetchOpenAIChatStream(
-      contextMessages,
-      (textChunk, metadata) => {
-        updateMessage(active_session_id, messageId, textChunk, metadata);
-      },
-      () => {
-        setIsLoading(false);
-      },
-      (error: Error) => {
-        updateMessage(active_session_id, messageId, `**Error:** ${error.message}`);
-        setIsLoading(false);
-      }
-    );
+    try {
+      await fetchOpenAIChatStream(
+        contextMessages,
+        [], // No tools selected for retry by default, or you can extract them from the message if stored
+        (textChunk, metadata) => {
+          updateMessage(active_session_id, messageId, textChunk, metadata);
+        },
+        () => {
+          setIsLoading(false);
+        },
+        (error: Error) => {
+          updateMessage(active_session_id, messageId, `**Error:** ${error.message}`);
+          setIsLoading(false);
+        }
+      );
+    } catch (error) {
+      updateMessage(active_session_id, messageId, `**Error:** ${error instanceof Error ? error.message : String(error)}`);
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -151,6 +157,7 @@ export function Chat() {
                   key={msg.message_id}
                   role={msg.role}
                   content={msg.message_content}
+                  reasoning_content={msg.reasoning_content}
                   images={msg.images}
                   attachments={msg.attachments}
                   usage={msg.usage}

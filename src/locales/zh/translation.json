@@ -62,6 +62,7 @@
     "stt_start_failed": "启动语音识别失败，请检查麦克风权限。",
     "stt_api_failed": "语音识别失败，请检查 API 配置",
     "mic_access_error": "无法访问麦克风，请检查权限设置",
-    "api_key_not_configured": "API 密钥未配置，请前往设置。"
+    "api_key_not_configured": "API 密钥未配置，请前往设置。",
+    "thinking_process": "思考过程"
   }
 }

@@ -22,6 +22,7 @@ export function Settings() {
   const { 
     api_key, base_url, models, task_model, system_prompt, 
     auto_generate_title,
+    image_generation_model,
     stt_method, stt_base_url, stt_api_key, stt_model_name,
     theme, language,
     setSettings, resetSettings
@@ -147,6 +148,22 @@ export function Settings() {
                   onCheckedChange={(checked) => setSettings({ auto_generate_title: checked })}
                 />
               </div>
+            </div>
+
+            <div className="pt-6 pb-2">
+              <h3 className="text-xl font-semibold tracking-tight">{t('settings.image_generation', '图片生成 (Image Generation)')}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{t('settings.image_generation_desc', '配置生图工具相关选项。')}</p>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="image_generation_model" className="text-sm font-medium">{t('settings.image_generation_model', '生图模型 (Image Model)')}</label>
+              <Input 
+                id="image_generation_model" 
+                placeholder="dall-e-3" 
+                value={image_generation_model}
+                onChange={(e) => setSettings({ image_generation_model: e.target.value })}
+                className="max-w-xl h-10"
+              />
             </div>
 
             <div className="pt-6 pb-2">

@@ -12,6 +12,8 @@ interface SettingsState {
   system_prompt: string;
   // Title generation settings
   auto_generate_title: boolean;
+  // Image generation settings
+  image_generation_model: string;
   // Speech-to-text settings
   stt_method: 'browser' | 'api';
   stt_base_url: string;
@@ -40,6 +42,7 @@ const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   task_model: import.meta.env.DEFAULT_TASK_MODEL || '', // Default empty, use primary model
   system_prompt: import.meta.env.DEFAULT_SYSTEM_PROMPT || 'You are a helpful assistant.',
   auto_generate_title: true,
+  image_generation_model: import.meta.env.DEFAULT_IMAGE_MODEL || 'dall-e-3',
   // STT default settings
   stt_method: 'browser',
   stt_base_url: import.meta.env.DEFAULT_BASE_URL || 'https://api.openai.com/v1',

@@ -62,6 +62,7 @@
     "stt_start_failed": "Failed to start speech recognition. Please check microphone permissions.",
     "stt_api_failed": "Speech recognition failed. Please check API configuration.",
     "mic_access_error": "Unable to access microphone. Please check permission settings.",
-    "api_key_not_configured": "API Key is not configured. Please go to settings."
+    "api_key_not_configured": "API Key is not configured. Please go to settings.",
+    "thinking_process": "Thinking Process"
   }
 }
