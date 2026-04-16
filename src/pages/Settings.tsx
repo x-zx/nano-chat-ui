@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { MobileSidebar } from "@/components/layout/Sidebar";
+import { useNavigate } from "react-router-dom";
 import {
   Select,
   SelectContent,
@@ -13,11 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2, ChevronLeft } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 
 export function Settings() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { 
     api_key, base_url, models, task_model, system_prompt, 
     auto_generate_title,
@@ -43,6 +45,14 @@ export function Settings() {
   return (
     <div className="flex-1 flex flex-col h-full bg-background overflow-hidden">
       <header className="flex items-center gap-2 px-2 md:px-6 h-14 border-b border-border shrink-0">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => navigate(-1)}
+          className="shrink-0"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </Button>
         <MobileSidebar />
         <h1 className="text-lg font-semibold px-2 md:px-0">{t('settings.title')}</h1>
       </header>

@@ -138,7 +138,7 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
       {/* Header */}
       <div className="p-3 flex flex-col gap-2">
         <div className="flex justify-between items-center px-1">
-          <span className="ml-2 text-lg font-extrabold tracking-tight text-foreground/90 font-sans" style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>X ChatUI</span>
+          <span className="ml-2 text-lg font-extrabold tracking-tight text-foreground/90 font-sans" style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>XChat UI</span>
           <Button 
             variant="ghost" 
             size="icon"

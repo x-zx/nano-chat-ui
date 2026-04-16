@@ -10,3 +10,9 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// 移除入口文件的加载动画
+const rootLoading = document.getElementById('root-loading');
+if (rootLoading) {
+  rootLoading.style.display = 'none';
+}

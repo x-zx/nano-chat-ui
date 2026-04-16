@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { RootLayout } from "./components/layout/RootLayout";
-import { Chat } from "./pages/Chat";
-import { Settings } from "./pages/Settings";
 import { useSettingsStore } from "./store/settings";
 import { useTranslation } from "react-i18next";
+
+// 懒加载页面组件
+const Chat = lazy(() => import("./pages/Chat").then(module => ({ default: module.Chat })));
+const Settings = lazy(() => import("./pages/Settings").then(module => ({ default: module.Settings })));
 
 function App() {
   const { theme, language } = useSettingsStore();
@@ -44,10 +46,19 @@ function App() {
   return (
     <BrowserRouter>
       <RootLayout>
-        <Routes>
-          <Route path="/" element={<Chat />} />
-          <Route path="/settings" element={<Settings />} />
-        </Routes>
+        <Suspense fallback={
+          <div className="flex-1 flex flex-col items-center justify-center bg-background">
+            <div 
+              className="w-7 h-7 rounded-full border-[1.5px] border-transparent border-t-foreground border-r-foreground animate-spin" 
+              style={{ animationTimingFunction: 'cubic-bezier(0.6, 0.2, 0.4, 0.8)', animationDuration: '0.8s' }} 
+            />
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<Chat />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
+        </Suspense>
       </RootLayout>
     </BrowserRouter>
   );
