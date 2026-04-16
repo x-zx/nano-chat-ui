@@ -55,7 +55,22 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
       
-      setSettings: (newSettings) => set((state) => ({ ...state, ...newSettings })),
+      setSettings: (newSettings) => set((state) => {
+        const changes: Partial<SettingsState> = { ...newSettings };
+        
+        const finalModels = changes.models !== undefined ? changes.models : state.models;
+        const currentModel = changes.model !== undefined ? changes.model : state.model;
+
+        // 如果模型列表不为空，且当前模型不在列表中，则自动取第一个
+        if (finalModels && finalModels.trim()) {
+          const modelList = finalModels.split(',').map(m => m.trim()).filter(Boolean);
+          if (modelList.length > 0 && !modelList.includes(currentModel)) {
+            changes.model = modelList[0];
+          }
+        }
+
+        return { ...state, ...changes };
+      }),
       resetSettings: () => set(DEFAULT_SETTINGS),
     }),
     {
