@@ -300,7 +300,7 @@ export function ChatInput() {
 
   return (
     <div className="relative w-full max-w-3xl mx-auto p-4 md:px-6 lg:px-8 pb-2 md:pb-8">
-      <div className="relative flex flex-col w-full px-3 py-2 border shadow-sm rounded-3xl bg-background focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+      <div className="relative flex flex-col w-full px-3 py-2 border shadow-sm rounded-3xl bg-background dark:bg-card focus-within:ring-2 focus-within:ring-primary/20 transition-all">
         
         {/* Attachment preview area */}
         {(selectedImages.length > 0 || selectedAttachments.length > 0) && (

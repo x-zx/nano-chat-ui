@@ -5,7 +5,6 @@ import { useChatStore } from "@/store/chat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
-import { MobileSidebar } from "@/components/layout/Sidebar";
 import { useNavigate } from "react-router-dom";
 import {
   Select,
@@ -53,7 +52,6 @@ export function Settings() {
         >
           <ChevronLeft className="w-5 h-5" />
         </Button>
-        <MobileSidebar />
         <h1 className="text-lg font-semibold px-2 md:px-0">{t('settings.title')}</h1>
       </header>
       

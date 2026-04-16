@@ -32,6 +32,8 @@
     "stt_model_name": "STT Model Name",
     "save": "Save Changes",
     "saved": "Saved!",
+    "config_imported": "Configuration imported successfully!",
+    "config_import_failed": "Failed to import configuration, please check the link format.",
     "danger_zone": "Danger Zone",
     "danger_zone_desc": "Reset or clear your local data.",
     "reset_settings": "Reset All Settings",

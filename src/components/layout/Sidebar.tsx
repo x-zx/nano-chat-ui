@@ -134,11 +134,11 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
   }, [sessions]);
 
   return (
-    <div className={`flex flex-col h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-border ${className}`}>
+    <div className={`flex flex-col h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-border dark:border-white/[0.08] ${className}`}>
       {/* Header */}
       <div className="p-3 flex flex-col gap-2">
         <div className="flex justify-between items-center px-1">
-          <span className="ml-2 text-lg font-extrabold tracking-tight text-foreground/90 font-sans" style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>XChat UI</span>
+          <span className="ml-2 text-lg font-extrabold tracking-tight text-foreground/90 font-sans" style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>NanoChatUI</span>
           <Button 
             variant="ghost" 
             size="icon"
@@ -222,7 +222,7 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-3 border-t border-border">
+      <div className="p-3 border-t border-border dark:border-white/[0.08]">
         <Button 
           variant="ghost" 
           onClick={() => navigate("/settings")}

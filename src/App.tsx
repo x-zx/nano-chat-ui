@@ -43,6 +43,40 @@ function App() {
     }
   }, [theme]);
 
+  // 处理通过链接 hash 导入配置
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+
+    try {
+      const params = new URLSearchParams(hash);
+      const configStr = params.get('config');
+      
+      if (configStr) {
+        let parsedConfig: Record<string, unknown> | null = null;
+        try {
+          // Base64 解码 JSON
+          parsedConfig = JSON.parse(atob(configStr)) as Record<string, unknown>;
+        } catch (e) {
+          console.error('Failed to parse base64 config', e);
+        }
+
+        if (parsedConfig && typeof parsedConfig === 'object' && Object.keys(parsedConfig).length > 0) {
+          useSettingsStore.getState().setSettings(parsedConfig);
+          // 导入完成后清除 hash，避免页面刷新再次触发，同时保持 URL 整洁
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          
+          // 提示导入成功
+          setTimeout(() => {
+            alert(i18n.t('settings.config_imported'));
+          }, 100);
+        }
+      }
+    } catch (error) {
+      console.error('配置导入失败:', error);
+    }
+  }, [i18n]);
+
   return (
     <BrowserRouter>
       <RootLayout>

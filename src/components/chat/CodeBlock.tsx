@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Check, Copy, Maximize2, ExternalLink, Code2, Code, Play } from 'lucide-react';
+import { Check, Copy, ExternalLink, Code2, Code, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface CodeBlockProps {
@@ -26,14 +26,6 @@ export function CodeBlock({ language, rawText, children }: CodeBlockProps) {
     if (newWindow) {
       newWindow.document.write(rawText);
       newWindow.document.close();
-    }
-  };
-
-  const toggleFullScreen = () => {
-    if (iframeRef.current) {
-      if (iframeRef.current.requestFullscreen) {
-        iframeRef.current.requestFullscreen();
-      }
     }
   };
 
@@ -84,42 +76,33 @@ export function CodeBlock({ language, rawText, children }: CodeBlockProps) {
           )}
 
           {activeTab === 'preview' && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
-                onClick={toggleFullScreen}
-                title="Full Screen"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
-                onClick={openInNewWindow}
-                title="Open in New Window"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Button>
-            </>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
+              onClick={openInNewWindow}
+              title="Open in New Window"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Button>
           )}
           
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
-            onClick={handleCopy}
-            title="Copy code"
-          >
-            {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          </Button>
+          {activeTab === 'code' && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
+              onClick={handleCopy}
+              title="Copy code"
+            >
+              {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </Button>
+          )}
         </div>
       </div>
       
       {activeTab === 'code' ? (
-        <div className="p-4 overflow-x-auto">
+        <div className="p-4 overflow-auto max-h-[450px]">
           <pre className="text-sm leading-relaxed font-mono">
             <code className={`hljs language-${language} bg-transparent p-0 block`}>
               {children}

@@ -32,6 +32,8 @@
     "stt_model_name": "STT 模型名称",
     "save": "保存配置",
     "saved": "已保存！",
+    "config_imported": "配置已成功导入！",
+    "config_import_failed": "配置导入失败，请检查链接格式。",
     "danger_zone": "危险操作",
     "danger_zone_desc": "重置或清除您的本地数据。",
     "reset_settings": "重置所有设置",
