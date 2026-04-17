@@ -12,6 +12,8 @@
     "system_prompt": "System Prompt",
     "system_prompt_placeholder": "You are a helpful assistant...",
     "system_prompt_desc": "Customize the assistant's behavior and system-level prompt.",
+    "model_params": "Model Parameters",
+    "model_params_desc": "Optional. Provide additional model parameters in JSON format (e.g. temperature, max_tokens).",
     "appearance": "Appearance",
     "appearance_desc": "Customize the look and feel of the app.",
     "theme": "Theme",

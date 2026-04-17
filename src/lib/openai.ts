@@ -1,6 +1,5 @@
 import { useSettingsStore } from "@/store/settings";
 import type { Message } from "@/store/chat";
-import i18n from "@/i18n";
 
 export async function fetchOpenAIChatStream(
   messages: Pick<Message, 'role' | 'message_content' | 'images' | 'attachments'>[],
@@ -9,12 +8,7 @@ export async function fetchOpenAIChatStream(
   onDone: () => void,
   onError: (error: Error) => void
 ) {
-  const { api_key, base_url, model, system_prompt, image_generation_model } = useSettingsStore.getState();
-
-  if (!api_key) {
-    onError(new Error(i18n.t("chat.api_key_not_configured")));
-    return;
-  }
+  const { api_key, base_url, model, system_prompt, image_generation_model, model_params } = useSettingsStore.getState();
 
   const formattedMessages = [
     ...(system_prompt ? [{ role: "system", content: system_prompt }] : []),
@@ -78,6 +72,17 @@ export async function fetchOpenAIChatStream(
     stream_options: { include_usage: true },
   };
 
+  if (model_params) {
+    try {
+      const parsedParams = JSON.parse(model_params);
+      if (typeof parsedParams === 'object' && parsedParams !== null) {
+        Object.assign(requestBody, parsedParams);
+      }
+    } catch (e) {
+      console.warn("Failed to parse model_params", e);
+    }
+  }
+
   if (selectedTools.includes('generate_image')) {
     requestBody.tools = [
       {
@@ -101,12 +106,16 @@ export async function fetchOpenAIChatStream(
   }
 
   try {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (api_key) {
+      headers["Authorization"] = `Bearer ${api_key}`;
+    }
+
     const response = await fetch(`${base_url.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${api_key}`,
-      },
+      headers,
       body: JSON.stringify(requestBody),
     });
 
@@ -123,6 +132,7 @@ export async function fetchOpenAIChatStream(
     let accumulatedText = "";
     let accumulatedReasoning = "";
     let accumulatedToolArguments = "";
+    const accumulatedImages: string[] = [];
     let toolName = "";
     let buffer = "";
 
@@ -140,7 +150,7 @@ export async function fetchOpenAIChatStream(
             try {
               const data = JSON.parse(line.slice(6));
               
-              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string } = {};
+              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string, images?: string[] } = {};
               if (data.usage) {
                 metadata.usage = data.usage;
               }
@@ -170,11 +180,22 @@ export async function fetchOpenAIChatStream(
                   accumulatedText += delta.content;
                   hasNewContent = true;
                 }
+                if (delta.images && Array.isArray(delta.images)) {
+                  delta.images.forEach((img: { type?: string; image_url?: { url?: string } }) => {
+                    if (img.type === 'image_url' && img.image_url?.url) {
+                      accumulatedImages.push(img.image_url.url);
+                      hasNewContent = true;
+                    }
+                  });
+                }
               }
               
               if (hasNewContent || Object.keys(metadata).length > 0) {
                 if (accumulatedReasoning && !metadata.reasoning_content) {
                   metadata.reasoning_content = accumulatedReasoning;
+                }
+                if (accumulatedImages.length > 0) {
+                  metadata.images = accumulatedImages;
                 }
                 onChunk(accumulatedText, Object.keys(metadata).length > 0 ? metadata : undefined);
               }
@@ -197,7 +218,19 @@ export async function fetchOpenAIChatStream(
         }
         if (delta?.reasoning_content) accumulatedReasoning += delta.reasoning_content;
         if (delta?.content) accumulatedText += delta.content;
-        onChunk(accumulatedText, accumulatedReasoning ? { reasoning_content: accumulatedReasoning } : undefined);
+        if (delta?.images && Array.isArray(delta?.images)) {
+          delta.images.forEach((img: { type?: string; image_url?: { url?: string } }) => {
+            if (img.type === 'image_url' && img.image_url?.url) {
+              accumulatedImages.push(img.image_url.url);
+            }
+          });
+        }
+        
+        const finalMetadata: { reasoning_content?: string; images?: string[] } = {};
+        if (accumulatedReasoning) finalMetadata.reasoning_content = accumulatedReasoning;
+        if (accumulatedImages.length > 0) finalMetadata.images = accumulatedImages;
+        
+        onChunk(accumulatedText, Object.keys(finalMetadata).length > 0 ? finalMetadata : undefined);
       } catch {
         console.warn("Failed to parse final chunk", buffer);
       }
@@ -210,14 +243,18 @@ export async function fetchOpenAIChatStream(
           const loadingText = `\n\n_正在生成图片..._\n`;
           onChunk(accumulatedText + loadingText);
           
+          const imgHeaders: Record<string, string> = {
+            "Content-Type": "application/json",
+          };
+          if (api_key) {
+            imgHeaders["Authorization"] = `Bearer ${api_key}`;
+          }
+
           const imgResponse = await fetch(`${base_url.replace(/\/$/, "")}/images/generations`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${api_key}`,
-            },
+            headers: imgHeaders,
             body: JSON.stringify({
-              model: image_generation_model || "gpt-image-1.5",
+              model: image_generation_model || "dall-e-3",
               prompt: args.prompt,
               n: 1,
               size: "1024x1024",
@@ -260,15 +297,14 @@ export async function fetchOpenAIChatStream(
 export async function fetchOpenAIModels(): Promise<{ id: string; name?: string }[]> {
   const { api_key, base_url } = useSettingsStore.getState();
 
-  if (!api_key) {
-    throw new Error(i18n.t("chat.api_key_not_configured"));
+  const headers: Record<string, string> = {};
+  if (api_key) {
+    headers["Authorization"] = `Bearer ${api_key}`;
   }
 
   const response = await fetch(`${base_url.replace(/\/$/, "")}/models`, {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${api_key}`,
-    },
+    headers,
   });
 
   if (!response.ok) {
@@ -283,30 +319,32 @@ export async function fetchOpenAIModels(): Promise<{ id: string; name?: string }
 export async function generateChatTitle(firstMessage: string): Promise<string> {
   const { api_key, base_url, model, task_model } = useSettingsStore.getState();
 
-  if (!api_key) {
-    throw new Error(i18n.t("chat.api_key_not_configured"));
+  const requestBody: Record<string, unknown> = {
+    model: task_model || model,
+    messages: [
+      {
+        role: "system",
+        content: "You are a title generator. Generate a concise and relevant title for the following message. Respond with the title only, no quotes, no prefixes, no more than 10 words. IMPORTANT: You must use the same language as the user's message to generate the title."
+      },
+      {
+        role: "user",
+        content: firstMessage
+      }
+    ],
+    stream: false,
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (api_key) {
+    headers["Authorization"] = `Bearer ${api_key}`;
   }
 
   const response = await fetch(`${base_url.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${api_key}`,
-    },
-    body: JSON.stringify({
-      model: task_model || model,
-      messages: [
-        {
-          role: "system",
-          content: "You are a title generator. Generate a concise and relevant title for the following message. Respond with the title only, no quotes, no prefixes, no more than 10 words. IMPORTANT: You must use the same language as the user's message to generate the title."
-        },
-        {
-          role: "user",
-          content: firstMessage
-        }
-      ],
-      stream: false,
-    }),
+    headers,
+    body: JSON.stringify(requestBody),
   });
 
   if (!response.ok) {
@@ -324,9 +362,6 @@ export async function fetchOpenAITranscription(
   const { api_key, stt_api_key, stt_base_url, stt_model_name } = useSettingsStore.getState();
 
   const activeKey = stt_api_key || api_key;
-  if (!activeKey) {
-    throw new Error(i18n.t("chat.api_key_not_configured"));
-  }
 
   const formData = new FormData();
   formData.append("file", audioBlob, "audio.webm");
@@ -334,11 +369,14 @@ export async function fetchOpenAITranscription(
 
   const baseUrl = stt_base_url || "https://api.openai.com/v1";
 
+  const headers: Record<string, string> = {};
+  if (activeKey) {
+    headers["Authorization"] = `Bearer ${activeKey}`;
+  }
+
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}/audio/transcriptions`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${activeKey}`,
-    },
+    headers,
     body: formData,
   });
 

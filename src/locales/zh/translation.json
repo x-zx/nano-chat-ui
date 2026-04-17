@@ -12,6 +12,8 @@
     "system_prompt": "系统提示词 (System Prompt)",
     "system_prompt_placeholder": "你是一个有用的助手...",
     "system_prompt_desc": "自定义助手的行为和系统级提示词。",
+    "model_params": "模型参数 (Model Parameters)",
+    "model_params_desc": "可选。以 JSON 格式提供额外的模型参数（如 temperature, max_tokens）。",
     "appearance": "外观",
     "appearance_desc": "自定义应用的主题和外观。",
     "theme": "主题",

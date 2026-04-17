@@ -24,7 +24,7 @@ export function Settings() {
     auto_generate_title,
     image_generation_model,
     stt_method, stt_base_url, stt_api_key, stt_model_name,
-    theme, language,
+    theme, language, model_params,
     setSettings, resetSettings
   } = useSettingsStore();
 
@@ -68,7 +68,7 @@ export function Settings() {
           <div className="space-y-6">
             <div className="space-y-2">
               <label htmlFor="api_key" className="text-sm font-medium">
-                {t('settings.api_key')} <span className="text-destructive">*</span>
+                {t('settings.api_key')}
               </label>
               <Input 
                 id="api_key" 
@@ -128,6 +128,21 @@ export function Settings() {
               />
               <p className="text-xs text-muted-foreground">
                 {t('settings.system_prompt_desc')}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="model_params" className="text-sm font-medium">{t('settings.model_params', '模型参数 (Model Parameters)')}</label>
+              <Textarea 
+                id="model_params" 
+                rows={4} 
+                placeholder='{"temperature": 0.7, "max_tokens": 2000}'
+                value={model_params}
+                onChange={(e) => setSettings({ model_params: e.target.value })}
+                className="resize-none max-w-xl font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('settings.model_params_desc', '可选。以 JSON 格式提供额外的模型参数（如 temperature, top_p）。')}
               </p>
             </div>
 

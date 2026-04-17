@@ -25,6 +25,8 @@ interface SettingsState {
   language: string;
   // Sidebar settings
   sidebar_collapsed: boolean;
+  // Model parameters (JSON string)
+  model_params: string;
   // Update settings method
   setSettings: (settings: Partial<Omit<SettingsState, 'setSettings' | 'resetSettings'>>) => void;
   // Reset settings method
@@ -40,7 +42,7 @@ const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   model: firstModel || import.meta.env.DEFAULT_MODEL_NAME || 'gpt-4o',
   models: defaultModels,
   task_model: import.meta.env.DEFAULT_TASK_MODEL || '', // Default empty, use primary model
-  system_prompt: import.meta.env.DEFAULT_SYSTEM_PROMPT || 'You are a helpful assistant.',
+  system_prompt: import.meta.env.DEFAULT_SYSTEM_PROMPT || '',
   auto_generate_title: true,
   image_generation_model: import.meta.env.DEFAULT_IMAGE_MODEL || 'dall-e-3',
   // STT default settings
@@ -51,6 +53,7 @@ const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   theme: 'system',
   language: 'zh', // Default language
   sidebar_collapsed: false, // Not collapsed by default
+  model_params: '', // Default empty JSON object
 };
 
 export const useSettingsStore = create<SettingsState>()(
