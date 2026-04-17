@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RotateCcw, Trash2, Database, Palette, Settings as SettingsIcon, Mic, Globe } from "lucide-react";
+import { RotateCcw, Trash2, Database, Palette, Settings as SettingsIcon, Mic, Globe, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useState } from "react";
@@ -49,20 +49,37 @@ export function Settings() {
 
   return (
     <Dialog open={is_settings_open} onOpenChange={(open) => setSettings({ is_settings_open: open })}>
-      <DialogContent className="sm:max-w-[800px] w-[90vw] p-0 gap-0 overflow-hidden bg-background h-[80vh] max-h-[800px] flex flex-col md:flex-row">
+      <DialogContent 
+        showCloseButton={false}
+        className="max-w-none w-screen h-[100dvh] sm:max-w-[800px] sm:w-[90vw] sm:h-[80vh] p-0 gap-0 overflow-hidden bg-background sm:max-h-[800px] flex flex-col md:flex-row border-0 sm:border rounded-none sm:rounded-xl"
+      >
         <DialogTitle className="sr-only">{t('settings.title')}</DialogTitle>
         <DialogDescription className="sr-only">Manage your settings</DialogDescription>
         
-        {/* Left Sidebar */}
-        <div className="w-full md:w-[240px] shrink-0 bg-muted/30 border-b md:border-b-0 md:border-r border-border flex flex-col p-3 space-y-1 overflow-y-auto">
-          <div className="px-3 py-2 text-lg font-semibold mb-2">
-            {t('settings.title')}
-          </div>
-          
+        {/* Mobile Header */}
+        <div className="flex items-center justify-between p-4 border-b border-border shrink-0 md:hidden bg-muted/10">
+          <h2 className="text-lg font-semibold">{t('settings.title')}</h2>
           <Button
             variant="ghost"
+            size="icon"
+            className="w-8 h-8 rounded-full text-muted-foreground hover:text-foreground"
+            onClick={() => setSettings({ is_settings_open: false })}
+          >
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Left Sidebar */}
+        <div className="relative w-full md:w-[240px] shrink-0 bg-muted/30 border-b md:border-b-0 md:border-r border-border flex flex-col">
+          <div className="flex md:flex-col p-3 gap-1 md:space-y-1 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto no-scrollbar">
+            <div className="hidden md:block px-3 py-2 text-lg font-semibold mb-2 shrink-0">
+              {t('settings.title')}
+            </div>
+            
+            <Button
+            variant="ghost"
             className={cn(
-              "w-full justify-start gap-3 h-10 px-3",
+              "whitespace-nowrap shrink-0 md:w-full justify-start gap-3 h-10 px-3",
               activeTab === 'general' ? "bg-secondary" : "hover:bg-secondary/50"
             )}
             onClick={() => setActiveTab('general')}
@@ -74,7 +91,7 @@ export function Settings() {
           <Button
             variant="ghost"
             className={cn(
-              "w-full justify-start gap-3 h-10 px-3",
+              "whitespace-nowrap shrink-0 md:w-full justify-start gap-3 h-10 px-3",
               activeTab === 'appearance' ? "bg-secondary" : "hover:bg-secondary/50"
             )}
             onClick={() => setActiveTab('appearance')}
@@ -86,7 +103,7 @@ export function Settings() {
           <Button
             variant="ghost"
             className={cn(
-              "w-full justify-start gap-3 h-10 px-3",
+              "whitespace-nowrap shrink-0 md:w-full justify-start gap-3 h-10 px-3",
               activeTab === 'stt' ? "bg-secondary" : "hover:bg-secondary/50"
             )}
             onClick={() => setActiveTab('stt')}
@@ -98,7 +115,7 @@ export function Settings() {
           <Button
             variant="ghost"
             className={cn(
-              "w-full justify-start gap-3 h-10 px-3",
+              "whitespace-nowrap shrink-0 md:w-full justify-start gap-3 h-10 px-3",
               activeTab === 'data' ? "bg-secondary" : "hover:bg-secondary/50"
             )}
             onClick={() => setActiveTab('data')}
@@ -106,10 +123,21 @@ export function Settings() {
             <Database className="w-4 h-4" />
             {t('settings.data_management')}
           </Button>
+          </div>
         </div>
 
         {/* Right Content */}
         <div className="flex-1 flex flex-col relative bg-background overflow-hidden min-w-0">
+          {/* Desktop Close Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-4 top-4 hidden md:flex z-10 text-muted-foreground hover:text-foreground rounded-full w-8 h-8"
+            onClick={() => setSettings({ is_settings_open: false })}
+          >
+            <X className="w-4 h-4" />
+          </Button>
+
           <ScrollArea className="h-full w-full">
             <div className="p-8 max-w-2xl">
               {activeTab === 'general' && (
