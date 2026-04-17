@@ -3,8 +3,8 @@ import type { StateStorage } from 'zustand/middleware';
 
 // Initialize localforage configuration
 localforage.config({
-  name: 'x-chat-db',
-  storeName: 'x-chat-store', // Database store name
+  name: 'chat-ui-db',
+  storeName: 'chat-ui-store', // Database store name
   description: 'Local storage for AI Chat Web UI'
 });
 

@@ -159,7 +159,7 @@ export const useChatStore = create<ChatState>()(
       })),
     }),
     {
-      name: 'x-chat-sessions', // Storage key name in IndexedDB
+      name: 'chat-ui-sessions', // Storage key name in IndexedDB
       storage: createJSONStorage(() => localforageStorage),
     }
   )

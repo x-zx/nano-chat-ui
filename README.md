@@ -1,6 +1,6 @@
-# X Chat
+# Nano Chat UI
 
-X Chat is a modern, feature-rich web-based AI chat interface built with React, TypeScript, and Vite. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a clean UI, file attachment support, voice recognition, and more.
+Nano Chat UI is a modern, feature-rich web-based AI chat interface built with React, TypeScript, and Vite. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a clean UI, file attachment support, voice recognition, and more.
 
 ## ✨ Features
 
@@ -24,8 +24,8 @@ X Chat is a modern, feature-rich web-based AI chat interface built with React, T
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/x-chat.git
-   cd x-chat
+   git clone https://github.com/your-username/nano-chat-ui.git
+   cd nano-chat-ui
    ```
 
 2. Install dependencies:
@@ -58,6 +58,3 @@ You can customize the application behavior using environment variables. See `.en
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **I18n**: [react-i18next](https://react.i18next.com/)
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -88,7 +88,7 @@ export const useSettingsStore = create<SettingsState>()(
       resetSettings: () => set(DEFAULT_SETTINGS),
     }),
     {
-      name: 'x-chat-settings', // Local storage key name
+      name: 'chat-ui-settings', // Local storage key name
       storage: createJSONStorage(() => localforageStorage), // Use localforage for persistence
     }
   )

@@ -14,7 +14,7 @@ const PREDEFINED_MODELS = [
   { id: "gpt-4o", name: "ChatGPT" },
 ];
 
-const CACHE_KEY = 'x-chat-api-models-cache';
+const CACHE_KEY = 'chat-ui-api-models-cache';
 
 export function ModelSelector() {
   const { model, models: settingsModels, setSettings } = useSettingsStore();
