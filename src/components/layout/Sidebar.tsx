@@ -116,7 +116,7 @@ function SessionItem({ session, isActive, isChatPage }: { session: Session, isAc
 export function Sidebar({ className, isMobile, onClose }: { className?: string, isMobile?: boolean, onClose?: () => void }) {
   const { t } = useTranslation();
   const { sessions, active_session_id, createSession } = useChatStore();
-  const { sidebar_collapsed, setSettings } = useSettingsStore();
+  const { setSettings } = useSettingsStore();
   const navigate = useNavigate();
   const location = useLocation();
   const is_chat_page = location.pathname === "/";
