@@ -1,39 +1,24 @@
-import { useEffect, Suspense, lazy } from "react";
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { RootLayout } from "./components/layout/RootLayout";
 import { useSettingsStore } from "./store/settings";
 import { useTranslation } from "react-i18next";
-
-// 懒加载页面组件
-const Chat = lazy(() => import("./pages/Chat").then(module => ({ default: module.Chat })));
-
-// 静态导入，避免打开弹窗时的闪烁
+// Chat 是首屏唯一页面，静态导入避免额外 chunk 往返
+// 其重型依赖（mermaid / pdfjs-dist / mammoth）已在 vite.config + 对应组件内做了动态 import 拆分
+import { Chat } from "./pages/Chat";
+// 静态导入 Settings 弹窗组件，避免打开时闪烁
 import { Settings } from "./pages/Settings";
 
 // 隐藏 index.html 中的初始加载动画
-// 只有在真正可以渲染 UI（懒加载页面完成）时才调用
 function hideRootLoading() {
   const rootLoading = document.getElementById("root-loading");
   if (!rootLoading || rootLoading.dataset.hidden === "true") return;
   rootLoading.dataset.hidden = "true";
-  rootLoading.style.transition = "opacity 0.3s ease-out";
+  rootLoading.style.transition = "opacity 0.25s ease-out";
   rootLoading.style.opacity = "0";
   setTimeout(() => {
     rootLoading.style.display = "none";
-  }, 300);
-}
-
-// 在懒加载的 Chat 页面真正挂载完成后再隐藏初始 loading
-// 这样可以避免"loading 消失 → 白屏 → 内容才出现"的中间白屏
-function LoadingHider() {
-  useEffect(() => {
-    // 等两帧保证首屏 DOM 已经绘制
-    const raf1 = requestAnimationFrame(() => {
-      requestAnimationFrame(hideRootLoading);
-    });
-    return () => cancelAnimationFrame(raf1);
-  }, []);
-  return null;
+  }, 250);
 }
 
 function App() {
@@ -70,6 +55,15 @@ function App() {
       return () => mediaQuery.removeEventListener("change", handleChange);
     }
   }, [theme]);
+
+  // Chat 现已静态导入，App 首次挂载后即可认为首屏可见，直接隐藏初始 loading
+  // 等两帧确保首屏完成一次真实绘制，避免闪烁
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(hideRootLoading);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // 处理通过 hash link 导入配置
   useEffect(() => {
@@ -108,14 +102,9 @@ function App() {
   return (
     <BrowserRouter>
       <RootLayout>
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Chat />} />
-          </Routes>
-          {/* 懒加载 chunk 真正完成、Suspense 解锁后才会渲染这个组件
-              从而避免"loading 动画消失但页面还没到"的中间白屏 */}
-          <LoadingHider />
-        </Suspense>
+        <Routes>
+          <Route path="/" element={<Chat />} />
+        </Routes>
         <Settings />
       </RootLayout>
     </BrowserRouter>
