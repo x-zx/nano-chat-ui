@@ -201,7 +201,7 @@ export function Settings() {
                       <label htmlFor="system_prompt" className="text-sm font-medium">{t('settings.system_prompt')}</label>
                       <Textarea 
                         id="system_prompt" 
-                        rows={6} 
+                        rows={3} 
                         placeholder={t('settings.system_prompt_placeholder', 'You are a helpful assistant...')}
                         value={system_prompt}
                         onChange={(e) => setSettings({ system_prompt: e.target.value })}
@@ -216,7 +216,7 @@ export function Settings() {
                       <label htmlFor="model_params" className="text-sm font-medium">{t('settings.model_params')}</label>
                       <Textarea 
                         id="model_params" 
-                        rows={4} 
+                        rows={3} 
                         placeholder='{"temperature": 0.7, "max_tokens": 2000}'
                         value={model_params}
                         onChange={(e) => setSettings({ model_params: e.target.value })}
@@ -231,7 +231,7 @@ export function Settings() {
                       <h3 className="text-lg font-semibold tracking-tight">{t('settings.features')}</h3>
                     </div>
 
-                    <div className="flex items-center justify-between max-w-xl p-4 border rounded-lg bg-card">
+                    <div className="flex items-center justify-between py-4 border-b border-border">
                       <div className="space-y-0.5">
                         <label htmlFor="auto_generate_title" className="text-sm font-medium">{t('settings.auto_generate_title')}</label>
                         <p className="text-xs text-muted-foreground">{t('settings.auto_generate_title_desc')}</p>
@@ -332,7 +332,7 @@ export function Settings() {
                     </div>
 
                     {stt_method === 'api' && (
-                      <div className="space-y-4 p-4 border rounded-lg bg-card/50">
+                      <div className="space-y-6 pt-4 border-t border-border">
                         <div className="space-y-2">
                           <label htmlFor="stt_api_key" className="text-sm font-medium">{t('settings.stt_api_key')}</label>
                           <Input 
@@ -341,7 +341,7 @@ export function Settings() {
                             placeholder={t('settings.stt_api_key_desc')} 
                             value={stt_api_key}
                             onChange={(e) => setSettings({ stt_api_key: e.target.value })}
-                            className="max-w-full h-10 bg-background"
+                            className="max-w-xl h-10"
                           />
                         </div>
                         
@@ -352,7 +352,7 @@ export function Settings() {
                             placeholder="https://api.openai.com/v1" 
                             value={stt_base_url}
                             onChange={(e) => setSettings({ stt_base_url: e.target.value })}
-                            className="max-w-full h-10 bg-background"
+                            className="max-w-xl h-10"
                           />
                         </div>
 
@@ -363,7 +363,7 @@ export function Settings() {
                             placeholder="whisper-1" 
                             value={stt_model_name}
                             onChange={(e) => setSettings({ stt_model_name: e.target.value })}
-                            className="max-w-full h-10 bg-background"
+                            className="max-w-xl h-10"
                           />
                         </div>
                       </div>
@@ -380,8 +380,8 @@ export function Settings() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 border rounded-lg bg-card gap-4">
-                      <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row items-center justify-between py-4 border-b border-border gap-4">
+                      <div className="space-y-1 w-full sm:w-auto text-left">
                         <p className="text-sm font-medium">{t('settings.reset_settings')}</p>
                         <p className="text-xs text-muted-foreground">{t('settings.reset_settings_desc', 'Restore all settings to their default values.')}</p>
                       </div>
@@ -395,8 +395,8 @@ export function Settings() {
                       </Button>
                     </div>
                     
-                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 border rounded-lg bg-card gap-4">
-                      <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row items-center justify-between py-4 border-b border-border gap-4">
+                      <div className="space-y-1 w-full sm:w-auto text-left">
                         <p className="text-sm font-medium">{t('settings.clear_data')}</p>
                         <p className="text-xs text-muted-foreground">{t('settings.clear_data_desc', 'Permanently delete all your chat history and sessions.')}</p>
                       </div>

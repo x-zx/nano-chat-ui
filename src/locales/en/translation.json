@@ -23,7 +23,7 @@
     "image_generation_desc": "Configure settings for the image generation tool.",
     "image_generation_model": "Image Generation Model",
     "model_params": "Model Parameters",
-    "model_params_desc": "Optional. Provide additional model parameters in JSON format (e.g. temperature, max_tokens).",
+    "model_params_desc": "Provide additional model parameters in JSON format (e.g. temperature, max_tokens).",
     "appearance": "Appearance",
     "appearance_desc": "Customize the look and feel of the app.",
     "theme": "Theme",
