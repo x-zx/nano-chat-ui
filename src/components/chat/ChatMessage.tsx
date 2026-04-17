@@ -4,16 +4,12 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import '@/styles/highlight-theme.css';
 import { Copy, Check, RotateCcw, FileText, Info, SquarePen } from 'lucide-react';
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Message } from '@/store/chat';
 import { CodeBlock } from './CodeBlock';
-// MermaidBlock 会间接引入 >1MB 的 mermaid 库，改为懒加载
-// 只有当消息中真正出现 mermaid 代码块时才会下载对应 chunk
-const MermaidBlock = lazy(() =>
-  import('./MermaidBlock').then((m) => ({ default: m.MermaidBlock }))
-);
+import { MermaidBlock } from './MermaidBlock';
 import { useTranslation } from 'react-i18next';
 
 interface ChatMessageProps {
@@ -54,15 +50,7 @@ const markdownComponents: import('react-markdown').Components = {
     const rawText = extractText(codeProps.children);
     
     if (language === 'mermaid') {
-      return (
-        <Suspense fallback={
-          <div className="my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 p-6 text-xs text-muted-foreground">
-            Loading diagram...
-          </div>
-        }>
-          <MermaidBlock chart={rawText} />
-        </Suspense>
-      );
+      return <MermaidBlock chart={rawText} />;
     }
     
     return <CodeBlock language={language} rawText={rawText}>{codeProps.children}</CodeBlock>;

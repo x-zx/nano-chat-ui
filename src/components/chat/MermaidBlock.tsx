@@ -1,23 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
+import mermaid from 'mermaid';
 import { Maximize2, X, Copy, Check, Download, Code, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-// 动态加载 mermaid（>1MB），仅在第一次渲染图表时下载
-// 多个 MermaidBlock 共享同一个 promise，避免重复加载
-type MermaidApi = typeof import('mermaid').default;
-let mermaidPromise: Promise<MermaidApi> | null = null;
-const loadMermaid = (): Promise<MermaidApi> => {
-  if (!mermaidPromise) {
-    mermaidPromise = import('mermaid').then((mod) => mod.default);
-  }
-  return mermaidPromise;
-};
 
 interface MermaidBlockProps {
   chart: string;
 }
 
-// 为每个 mermaid 图表生成唯一 ID
+// Generate a unique ID for each mermaid diagram
 let mermaidIdCounter = 0;
 
 export function MermaidBlock({ chart }: MermaidBlockProps) {
@@ -29,27 +19,29 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(`mermaid-${Date.now()}-${mermaidIdCounter++}`);
 
+  useEffect(() => {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+      securityLevel: 'loose',
+      fontFamily: 'inherit',
+    });
+  }, []);
+
   const renderChart = React.useCallback(async () => {
     try {
-      const mermaid = await loadMermaid();
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
-        securityLevel: 'loose',
-        fontFamily: 'inherit',
-      });
-
       const currentRenderId = `${idRef.current}-${Date.now()}`;
-
-      // 先 parse 捕获语法错误，避免 mermaid 向 DOM 注入错误节点
+      
+      // Parse first to catch syntax errors and prevent mermaid from injecting error elements
       await mermaid.parse(chart);
-
+      
       const { svg } = await mermaid.render(currentRenderId, chart);
       setSvgCode(svg);
       setHasError(false);
     } catch {
       setHasError(true);
-      // mermaid 可能留下临时错误节点（ID 形如 dmermaid-...），需要清理
+      // Mermaid leaves error elements in the DOM. Clean them up.
+      // mermaid's temporary error nodes usually have IDs like dmermaid-...
       const errorNodes = document.querySelectorAll(`[id^="d${idRef.current}"]`);
       errorNodes.forEach(node => node.remove());
     }
@@ -57,16 +49,19 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
 
   useEffect(() => {
     renderChart();
-
-    // 监听暗色模式切换
+    
+    // Observer for dark mode changes
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.attributeName === 'class') {
+          mermaid.initialize({
+            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+          });
           renderChart();
         }
       });
     });
-
+    
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['class'],
