@@ -139,7 +139,7 @@ export function ChatInput() {
     if (stt_method === 'browser') {
       const SpeechRecognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognitionConstructor) {
-        alert(t('chat.stt_browser_not_supported', "您的浏览器不支持 Web Speech API，请在设置中切换为 OpenAI Whisper API 或更换浏览器。"));
+        alert(t('chat.stt_browser_not_supported', "Your browser does not support Web Speech API. Please switch to OpenAI Whisper API in settings or use a different browser."));
         return;
       }
 
@@ -163,7 +163,7 @@ export function ChatInput() {
         recognition.onerror = (event) => {
           console.error("Speech recognition error", event.error);
           if (event.error !== 'no-speech') {
-            alert(`${t('chat.stt_error', '语音识别出错')}: ${event.error}`);
+            alert(`${t('chat.stt_error', 'Speech recognition error')}: ${event.error}`);
           }
         };
 
@@ -176,7 +176,7 @@ export function ChatInput() {
         setIsRecording(true);
       } catch (error) {
         console.error("Failed to start speech recognition:", error);
-        alert(t('chat.stt_start_failed', "启动语音识别失败，请检查麦克风权限。"));
+        alert(t('chat.stt_start_failed', "Failed to start speech recognition, please check microphone permissions."));
       }
     } else {
       // API (Whisper) mode
@@ -200,7 +200,7 @@ export function ChatInput() {
             setInput((prev) => (prev ? prev + " " + transcription : transcription));
           } catch (error) {
             console.error("Transcription error:", error);
-            alert(t('chat.stt_api_failed', "语音识别失败，请检查 API 配置"));
+            alert(t('chat.stt_api_failed', "Speech recognition failed, please check API configuration"));
           } finally {
             setIsLoading(false);
             setIsRecording(false);
@@ -213,7 +213,7 @@ export function ChatInput() {
         setIsRecording(true);
       } catch (error) {
         console.error("Microphone access error:", error);
-        alert(t('chat.mic_access_error', "无法访问麦克风，请检查权限设置"));
+        alert(t('chat.mic_access_error', "Cannot access microphone, please check permission settings"));
       }
     }
   };

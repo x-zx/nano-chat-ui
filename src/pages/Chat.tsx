@@ -111,7 +111,7 @@ export function Chat() {
               size="icon" 
               className="hidden md:flex h-8 w-8 rounded-full"
               onClick={() => setSettings({ sidebar_collapsed: false })}
-              title={t('sidebar.expand', '展开侧边栏')}
+              title={t('sidebar.expand', 'Expand sidebar')}
             >
               <PanelLeftOpen className="h-4 w-4 text-foreground/70" />
             </Button>
@@ -124,7 +124,7 @@ export function Chat() {
             size="icon" 
             className="md:hidden h-8 w-8 rounded-full"
             onClick={() => createSession()}
-            title={t('sidebar.new_chat', '新对话')}
+            title={t('sidebar.new_chat', 'New chat')}
           >
             <SquarePen className="h-4 w-4 text-foreground/70" />
           </Button>
@@ -137,7 +137,7 @@ export function Chat() {
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={handleDownloadMd} disabled={!activeSession || activeSession.messages.length === 0} className="cursor-pointer">
                 <Download className="mr-2 h-4 w-4" />
-                <span>{t('chat.download_md', '下载对话记录 (.md)')}</span>
+                <span>{t('chat.download_md', 'Download chat history (.md)')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

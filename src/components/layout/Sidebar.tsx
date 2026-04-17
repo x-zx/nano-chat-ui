@@ -93,7 +93,7 @@ function SessionItem({ session, isActive, isChatPage }: { session: Session, isAc
                 setIsEditing(true);
               }}>
                 <Pencil className="w-4 h-4 mr-2" />
-                {t('sidebar.rename', '重命名')}
+                {t('sidebar.rename', 'Rename')}
               </DropdownMenuItem>
               <DropdownMenuItem 
                 className="text-destructive focus:text-destructive focus:bg-destructive/10 dark:text-red-400 dark:focus:text-red-400 dark:focus:bg-red-400/10"
@@ -103,7 +103,7 @@ function SessionItem({ session, isActive, isChatPage }: { session: Session, isAc
                 }}
               >
                 <Trash2 className="w-4 h-4 mr-2" />
-                {t('sidebar.delete', '删除')}
+                {t('sidebar.delete', 'Delete')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -150,7 +150,7 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
                 setSettings({ sidebar_collapsed: true });
               }
             }}
-            title={t('sidebar.collapse', '收起侧边栏')}
+            title={t('sidebar.collapse', 'Collapse sidebar')}
           >
             <PanelLeftClose className="w-5 h-5 text-muted-foreground" />
           </Button>

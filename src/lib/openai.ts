@@ -240,7 +240,7 @@ export async function fetchOpenAIChatStream(
       try {
         const args = JSON.parse(accumulatedToolArguments);
         if (args.prompt) {
-          const loadingText = `\n\n_正在生成图片..._\n`;
+          const loadingText = `\n\n_Generating image..._\n`;
           onChunk(accumulatedText + loadingText);
           
           const imgHeaders: Record<string, string> = {
@@ -277,13 +277,13 @@ export async function fetchOpenAIChatStream(
           if (imageUrl) {
             onChunk(accumulatedText, { images: [imageUrl] });
           } else {
-            accumulatedText += `\n\n*图片生成失败: 未获取到图片地址*\n`;
+            accumulatedText += `\n\n*Image generation failed: Image URL not retrieved*\n`;
             onChunk(accumulatedText);
           }
         }
       } catch (e) {
         console.error("Image generation tool failed", e);
-        accumulatedText += `\n\n*图片生成失败: ${e instanceof Error ? e.message : String(e)}*\n`;
+        accumulatedText += `\n\n*Image generation failed: ${e instanceof Error ? e.message : String(e)}*\n`;
         onChunk(accumulatedText);
       }
     }

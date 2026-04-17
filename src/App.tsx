@@ -4,10 +4,10 @@ import { RootLayout } from "./components/layout/RootLayout";
 import { useSettingsStore } from "./store/settings";
 import { useTranslation } from "react-i18next";
 
-// 懒加载页面组件
+// Lazy load page components
 const Chat = lazy(() => import("./pages/Chat").then(module => ({ default: module.Chat })));
 
-// 静态导入组件，避免在弹窗时闪烁
+// Static import components to prevent flashing during modal rendering
 import { Settings } from "./pages/Settings";
 
 function App() {
@@ -45,7 +45,7 @@ function App() {
     }
   }, [theme]);
 
-  // 处理通过链接 hash 导入配置
+  // Handle config import via hash link
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -57,7 +57,7 @@ function App() {
       if (configStr) {
         let parsedConfig: Record<string, unknown> | null = null;
         try {
-          // Base64 解码 JSON
+          // Base64 decode JSON
           parsedConfig = JSON.parse(atob(configStr)) as Record<string, unknown>;
         } catch (e) {
           console.error('Failed to parse base64 config', e);
@@ -65,17 +65,17 @@ function App() {
 
         if (parsedConfig && typeof parsedConfig === 'object' && Object.keys(parsedConfig).length > 0) {
           useSettingsStore.getState().setSettings(parsedConfig);
-          // 导入完成后清除 hash，避免页面刷新再次触发，同时保持 URL 整洁
+          // Clear hash after import to prevent re-triggering on reload, while keeping URL clean
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
           
-          // 提示导入成功
+          // Prompt import success
           setTimeout(() => {
             alert(i18n.t('settings.config_imported'));
           }, 100);
         }
       }
     } catch (error) {
-      console.error('配置导入失败:', error);
+      console.error('Config import failed:', error);
     }
   }, [i18n]);
 

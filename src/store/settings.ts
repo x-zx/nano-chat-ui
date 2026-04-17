@@ -70,7 +70,7 @@ export const useSettingsStore = create<SettingsState>()(
         const finalModels = changes.models !== undefined ? changes.models : state.models;
         const currentModel = changes.model !== undefined ? changes.model : state.model;
 
-        // 如果模型列表不为空，且当前模型不在列表中，则自动取第一个
+        // If the model list is not empty and current model is not in it, automatically pick the first one
         if (finalModels && finalModels.trim()) {
           const modelList = finalModels.split(',').map(m => m.trim()).filter(Boolean);
           if (modelList.length > 0 && !modelList.includes(currentModel)) {

@@ -11,7 +11,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// 移除入口文件的加载动画
+// Remove entry file loading animation
 const rootLoading = document.getElementById('root-loading');
 if (rootLoading) {
   rootLoading.style.display = 'none';
