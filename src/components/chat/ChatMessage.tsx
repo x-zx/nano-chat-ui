@@ -1,7 +1,10 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import '@/styles/highlight-theme.css';
 import { Copy, Check, RotateCcw, FileText, Info, SquarePen } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
@@ -100,8 +103,8 @@ const markdownComponents: import('react-markdown').Components = {
   },
 };
 
-const remarkPluginsList = [remarkGfm];
-const rehypePluginsList = [rehypeRaw, rehypeHighlight];
+const remarkPluginsList = [remarkGfm, remarkMath];
+const rehypePluginsList = [rehypeRaw, rehypeHighlight, rehypeKatex];
 
 export function ChatMessage({ role, content, reasoning_content, images, attachments, usage, model, onRetry, onEdit, isLast }: ChatMessageProps) {
   const { t } = useTranslation();

@@ -1,17 +1,22 @@
 # Nano Chat UI
 
-Nano Chat UI is a modern, feature-rich web-based AI chat interface built with React, TypeScript, and Vite. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a clean UI, file attachment support, voice recognition, and more.
+Nano Chat UI is a lightweight, concise, and modern web-based AI chat interface. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a minimalist UI, file attachment support, voice recognition, web search integration,image generation, and more.
+
+![Screenshot](docs/images/screenshot.png)
 
 ## ✨ Features
 
 - **Multi-Model Support**: Switch between different AI models easily.
 - **Rich Markdown Rendering**: Support for GFM, code highlighting, and Mermaid diagrams.
-- **File & Image Attachments**: Upload images or documents (PDF, Docx, TXT) to provide context to the AI.
+- **File & Image Attachments**: Upload images or parse documents (PDF, Docx, TXT) to provide context to the AI.
 - **Voice Recognition (STT)**: Use your browser's Web Speech API or OpenAI's Whisper API for voice input.
+- **Web Search Integration**: Built-in support for real-time web search using the Tavily API to fetch up-to-date information.
+- **Tool Calling Support**: Expandable AI tool calling capabilities for advanced interactions, including image generation.
 - **Session Management**: Create, rename, delete, and pin chat sessions.
-- **Internationalization**: Support for English and Chinese.
+- **Internationalization**: Built-in support for multiple languages (i18n).
 - **Themes**: Light, dark, and system theme support.
 - **Persistent Storage**: Uses `localforage` for reliable local data persistence.
+- **PWA Ready**: Installable as a Progressive Web App for a native-like experience.
 
 ## 🚀 Getting Started
 
@@ -46,15 +51,28 @@ Nano Chat UI is a modern, feature-rich web-based AI chat interface built with Re
 
 ## 🛠️ Configuration
 
-You can customize the application behavior using environment variables. See `.env.example` for details on available options like `DEFAULT_BASE_URL`, `DEFAULT_MODEL_NAME`, and `DEFAULT_SYSTEM_PROMPT`.
+You can customize the application behavior using environment variables. Create a `.env` file in the root directory (you can use `.env.example` as a template).
+
+### Environment Variables
+
+| Variable | Description |
+| :--- | :--- |
+| `APP_NAME` | Application name, used for the page title |
+| `DEFAULT_BASE_URL` | Default OpenAI-compatible API base URL |
+| `DEFAULT_MODEL_NAME` | Default model name to be selected |
+| `DEFAULT_MODELS` | Default list of available models, comma-separated |
+| `DEFAULT_TASK_MODEL` | Model used for background tasks like title generation |
+| `DEFAULT_SYSTEM_PROMPT` | Default system prompt |
+| `DEFAULT_IMAGE_MODEL` | Default image generation model |
+
 
 ## 📦 Tech Stack
 
-- **Frontend**: [React](https://reactjs.org/), [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Frontend**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/) & [Vite PWA](https://vite-pwa-org.netlify.app/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/), [Shadcn/UI](https://ui.shadcn.com/)
 - **State Management**: [Zustand](https://github.com/pmndrs/zustand)
 - **Persistence**: [localforage](https://github.com/localForage/localForage)
+- **Document Parsing**: [pdfjs-dist](https://mozilla.github.io/pdf.js/), [mammoth](https://github.com/mwilliamson/mammoth.js)
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **I18n**: [react-i18next](https://react.i18next.com/)
-
