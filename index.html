@@ -45,13 +45,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>x-chat</title>
+    <!-- 提前预加载入口模块，减少首屏白屏时间
+         module 脚本本身就是 defer 执行的，无需再加 defer 属性 -->
+    <link rel="modulepreload" href="/src/main.tsx" />
+    <script type="module" src="/src/main.tsx"></script>
   </head>
 <body>
     <div id="root"></div>
-    <div id="root-loading">
+    <div id="root-loading" aria-hidden="true">
       <div class="loading-spinner"></div>
     </div>
-    <!-- 使用 defer 延迟加载 JavaScript，让 HTML 优先渲染完成 -->
-    <script type="module" src="/src/main.tsx" defer></script>
   </body>
 </html>

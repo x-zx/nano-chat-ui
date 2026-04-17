@@ -4,11 +4,37 @@ import { RootLayout } from "./components/layout/RootLayout";
 import { useSettingsStore } from "./store/settings";
 import { useTranslation } from "react-i18next";
 
-// Lazy load page components
+// 懒加载页面组件
 const Chat = lazy(() => import("./pages/Chat").then(module => ({ default: module.Chat })));
 
-// Static import components to prevent flashing during modal rendering
+// 静态导入，避免打开弹窗时的闪烁
 import { Settings } from "./pages/Settings";
+
+// 隐藏 index.html 中的初始加载动画
+// 只有在真正可以渲染 UI（懒加载页面完成）时才调用
+function hideRootLoading() {
+  const rootLoading = document.getElementById("root-loading");
+  if (!rootLoading || rootLoading.dataset.hidden === "true") return;
+  rootLoading.dataset.hidden = "true";
+  rootLoading.style.transition = "opacity 0.3s ease-out";
+  rootLoading.style.opacity = "0";
+  setTimeout(() => {
+    rootLoading.style.display = "none";
+  }, 300);
+}
+
+// 在懒加载的 Chat 页面真正挂载完成后再隐藏初始 loading
+// 这样可以避免"loading 消失 → 白屏 → 内容才出现"的中间白屏
+function LoadingHider() {
+  useEffect(() => {
+    // 等两帧保证首屏 DOM 已经绘制
+    const raf1 = requestAnimationFrame(() => {
+      requestAnimationFrame(hideRootLoading);
+    });
+    return () => cancelAnimationFrame(raf1);
+  }, []);
+  return null;
+}
 
 function App() {
   const { theme, language } = useSettingsStore();
@@ -45,26 +71,7 @@ function App() {
     }
   }, [theme]);
 
-  useEffect(() => {
-    // Hide the loading animation after the first paint
-    const hideLoading = () => {
-      const rootLoading = document.getElementById("root-loading");
-      if (rootLoading) {
-        rootLoading.style.transition = "opacity 0.3s ease-out";
-        rootLoading.style.opacity = "0";
-        setTimeout(() => {
-          rootLoading.style.display = "none";
-        }, 300);
-      }
-    };
-
-    // Ensure it's hidden after React has finished its initial render and paint
-    requestAnimationFrame(() => {
-      requestAnimationFrame(hideLoading);
-    });
-  }, []);
-
-  // Handle config import via hash link
+  // 处理通过 hash link 导入配置
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -105,6 +112,9 @@ function App() {
           <Routes>
             <Route path="/" element={<Chat />} />
           </Routes>
+          {/* 懒加载 chunk 真正完成、Suspense 解锁后才会渲染这个组件
+              从而避免"loading 动画消失但页面还没到"的中间白屏 */}
+          <LoadingHider />
         </Suspense>
         <Settings />
       </RootLayout>
