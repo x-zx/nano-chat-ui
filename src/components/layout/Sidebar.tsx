@@ -139,7 +139,7 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
       <div className="p-3 flex flex-col gap-2">
         <div className="flex justify-between items-center px-1">
           <span className="ml-2 text-lg font-extrabold tracking-tight text-foreground/90 font-sans" style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
-            {import.meta.env.APP_NAME || 'XChatUI'}
+            {import.meta.env.APP_NAME || 'NanoChatUI'}
           </span>
           <Button 
             variant="ghost" 
