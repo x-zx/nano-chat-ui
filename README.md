@@ -1,5 +1,7 @@
 # Nano Chat UI
 
+[English](./README.md) | [简体中文](./README.zh-CN.md)
+
 Nano Chat UI is a lightweight, concise, and modern web-based AI chat interface. It provides a seamless experience for interacting with OpenAI-compatible APIs, featuring a minimalist UI, file attachment support, voice recognition, web search integration,image generation, and more.
 
 ![Screenshot](docs/images/screenshot.png)
