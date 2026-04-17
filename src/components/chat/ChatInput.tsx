@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowUp, Mic, Paperclip, X, Square, FileText, ImagePlus, Wrench } from "lucide-react";
+import { ArrowUp, Mic, Paperclip, X, Square, FileText, ImagePlus, Wrench, Globe } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useChatStore } from "@/store/chat";
 import { useSettingsStore } from "@/store/settings";
@@ -70,7 +70,7 @@ export function ChatInput() {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   const { active_session_id, addMessage, updateMessage, createSession } = useChatStore();
-  const { stt_method } = useSettingsStore();
+  const { stt_method, search_service, tavily_api_key } = useSettingsStore();
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -428,7 +428,7 @@ export function ChatInput() {
                   <Wrench className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-40">
+              <DropdownMenuContent side="top" align="start" className="w-40">
                 <DropdownMenuItem 
                   onClick={() => {
                     if (!selectedTools.includes('generate_image')) {
@@ -440,6 +440,20 @@ export function ChatInput() {
                   <ImagePlus className="w-4 h-4 mr-2" />
                   {t('chat.tool_generate_image')}
                 </DropdownMenuItem>
+
+                {search_service === 'tavily' && tavily_api_key && (
+                  <DropdownMenuItem 
+                    onClick={() => {
+                      if (!selectedTools.includes('web_search')) {
+                        setSelectedTools([...selectedTools, 'web_search']);
+                      }
+                    }}
+                    disabled={selectedTools.includes('web_search')}
+                  >
+                    <Globe className="w-4 h-4 mr-2" />
+                    {t('settings.search')}
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -449,7 +463,8 @@ export function ChatInput() {
                 className="flex items-center gap-1.5 text-blue-500 dark:text-blue-400 text-sm font-medium animate-in fade-in zoom-in-95 px-1"
               >
                 {tool === 'generate_image' && <ImagePlus className="w-4 h-4" />}
-                <span>{tool === 'generate_image' ? t('chat.tool_generate_image') : tool}</span>
+                {tool === 'web_search' && <Globe className="w-4 h-4" />}
+                <span>{tool === 'generate_image' ? t('chat.tool_generate_image') : (tool === 'web_search' ? t('settings.search') : tool)}</span>
                 <button 
                   onClick={() => setSelectedTools(selectedTools.filter(t => t !== tool))} 
                   className="hover:bg-blue-500/10 rounded-full p-0.5 transition-colors ml-0.5"

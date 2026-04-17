@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-type TabValue = 'general' | 'appearance' | 'stt' | 'data';
+type TabValue = 'general' | 'appearance' | 'stt' | 'search' | 'data';
 
 export function Settings() {
   const { t } = useTranslation();
@@ -28,6 +28,7 @@ export function Settings() {
     auto_generate_title,
     image_generation_model,
     stt_method, stt_base_url, stt_api_key, stt_model_name,
+    search_service, tavily_api_key,
     theme, language, model_params,
     is_settings_open,
     setSettings, resetSettings
@@ -110,6 +111,18 @@ export function Settings() {
           >
             <Mic className="w-4 h-4" />
             {t('settings.stt')}
+          </Button>
+
+          <Button
+            variant="ghost"
+            className={cn(
+              "whitespace-nowrap shrink-0 md:w-full justify-start gap-3 h-10 px-3",
+              activeTab === 'search' ? "bg-secondary" : "hover:bg-secondary/50"
+            )}
+            onClick={() => setActiveTab('search')}
+          >
+            <Globe className="w-4 h-4" />
+            {t('settings.search')}
           </Button>
 
           <Button
@@ -315,13 +328,14 @@ export function Settings() {
                   </div>
 
                   <div className="space-y-6">
-                    <div className="space-y-2">
+                    <div className="flex items-center justify-between py-4 border-b border-border">
                       <label htmlFor="stt_method" className="text-sm font-medium">{t('settings.stt_method')}</label>
                       <Select
                         value={stt_method}
                         onValueChange={(value) => setSettings({ stt_method: value as 'browser' | 'api' })}
                       >
-                        <SelectTrigger className="w-full max-w-xl h-10 data-[size=default]:h-10">
+                        <SelectTrigger className="w-[180px] h-9 data-[size=default]:h-9 border-none bg-transparent hover:bg-muted/50 justify-end gap-2 text-right">
+                          <Mic className="w-4 h-4 text-muted-foreground" />
                           <SelectValue placeholder={t('settings.stt_method')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -332,7 +346,7 @@ export function Settings() {
                     </div>
 
                     {stt_method === 'api' && (
-                      <div className="space-y-6 pt-4 border-t border-border">
+                      <div className="space-y-6 pt-4 animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="space-y-2">
                           <label htmlFor="stt_api_key" className="text-sm font-medium">{t('settings.stt_api_key')}</label>
                           <Input 
@@ -366,6 +380,51 @@ export function Settings() {
                             className="max-w-xl h-10"
                           />
                         </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'search' && (
+                <div className="space-y-8 animate-in fade-in-50 duration-300">
+                  <div className="space-y-2">
+                    <h2 className="text-2xl font-semibold tracking-tight">{t('settings.search')}</h2>
+                    <p className="text-sm text-muted-foreground">{t('settings.search_desc')}</p>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between py-4 border-b border-border">
+                      <label htmlFor="search_service" className="text-sm font-medium">{t('settings.search_service')}</label>
+                      <Select 
+                        value={search_service} 
+                        onValueChange={(value: 'tavily' | 'none') => setSettings({ search_service: value })}
+                      >
+                        <SelectTrigger className="w-[180px] h-9 data-[size=default]:h-9 border-none bg-transparent hover:bg-muted/50 justify-end gap-2 text-right">
+                          <Globe className="w-4 h-4 text-muted-foreground" />
+                          <SelectValue placeholder={t('settings.search_service')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">{t('settings.search_service_none')}</SelectItem>
+                          <SelectItem value="tavily">{t('settings.search_service_tavily')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {search_service === 'tavily' && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <label htmlFor="tavily_api_key" className="text-sm font-medium">
+                          {t('settings.tavily_api_key')}
+                        </label>
+                        <Input 
+                          id="tavily_api_key" 
+                          type="password" 
+                          placeholder="tvly-..." 
+                          value={tavily_api_key}
+                          onChange={(e) => setSettings({ tavily_api_key: e.target.value })}
+                          className="max-w-xl h-10"
+                        />
+                        <p className="text-xs text-muted-foreground">{t('settings.tavily_api_key_desc')}</p>
                       </div>
                     )}
                   </div>

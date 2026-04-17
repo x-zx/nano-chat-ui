@@ -74,6 +74,19 @@ const markdownComponents: import('react-markdown').Components = {
   ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
   li: ({ children }) => <li className="leading-normal">{children}</li>,
+  details: ({ children, ...props }) => (
+    <details className="my-4 rounded-lg border border-border/40 bg-muted/10 overflow-hidden [&_summary::-webkit-details-marker]:hidden" {...props}>
+      {children}
+    </details>
+  ),
+  summary: ({ children, ...props }) => (
+    <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-muted/30 transition-colors select-none" {...props}>
+      {children}
+    </summary>
+  ),
+  div: ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+    <div className={className} {...props}>{children}</div>
+  ),
   img: ({ src, alt }) => {
     if (!src) return null;
     return (
@@ -289,7 +302,7 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                     </PopoverTrigger>
                     <PopoverContent 
                       side="top" 
-                      align="center" 
+                      align="start" 
                       className="w-auto p-3 rounded-xl bg-background/95 backdrop-blur-sm shadow-md border-border/40 text-xs"
                     >
                       <div className="flex flex-col gap-2 min-w-[160px]">

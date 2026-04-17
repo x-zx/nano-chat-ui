@@ -25,6 +25,9 @@ interface SettingsState {
   language: string;
   // Sidebar settings
   sidebar_collapsed: boolean;
+  // Search settings
+  search_service: 'tavily' | 'none';
+  tavily_api_key: string;
   // Model parameters (JSON string)
   model_params: string;
   // Settings modal state
@@ -55,6 +58,8 @@ const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   theme: 'system',
   language: 'zh', // Default language
   sidebar_collapsed: false, // Not collapsed by default
+  search_service: 'none', // Default no search service
+  tavily_api_key: '',
   model_params: '', // Default empty JSON object
   is_settings_open: false, // Not open by default
 };

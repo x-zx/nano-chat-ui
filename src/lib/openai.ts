@@ -1,5 +1,41 @@
 import { useSettingsStore } from "@/store/settings";
 import type { Message } from "@/store/chat";
+import { searchTavily } from "./tavily";
+
+interface Tool {
+  type: string;
+  function: {
+    name: string;
+    description: string;
+    parameters: {
+      type: string;
+      properties: Record<string, unknown>;
+      required: string[];
+    };
+  };
+}
+
+/**
+ * Helper to parse potentially malformed JSON from tool call arguments
+ * Some providers might send multiple JSON objects concatenated during streaming
+ */
+function parseToolArguments(args: string): Record<string, unknown> {
+  try {
+    return JSON.parse(args);
+  } catch (e) {
+    // If multiple JSON objects are concatenated (e.g. {"a":1}{"a":1}), 
+    // try to take the first complete one
+    const match = args.match(/(\{.*?\})(?=\{|$)/);
+    if (match) {
+      try {
+        return JSON.parse(match[1]);
+      } catch {
+        // Fallback to original error
+      }
+    }
+    throw e;
+  }
+}
 
 export async function fetchOpenAIChatStream(
   messages: Pick<Message, 'role' | 'message_content' | 'images' | 'attachments'>[],
@@ -8,7 +44,10 @@ export async function fetchOpenAIChatStream(
   onDone: () => void,
   onError: (error: Error) => void
 ) {
-  const { api_key, base_url, model, system_prompt, image_generation_model, model_params } = useSettingsStore.getState();
+  const { 
+    api_key, base_url, model, system_prompt, image_generation_model, model_params,
+    search_service, tavily_api_key
+  } = useSettingsStore.getState();
 
   const formattedMessages = [
     ...(system_prompt ? [{ role: "system", content: system_prompt }] : []),
@@ -83,26 +122,50 @@ export async function fetchOpenAIChatStream(
     }
   }
 
+  const tools: Tool[] = [];
+
   if (selectedTools.includes('generate_image')) {
-    requestBody.tools = [
-      {
-        type: "function",
-        function: {
-          name: "generate_image",
-          description: "Generate an image based on the user's prompt.",
-          parameters: {
-            type: "object",
-            properties: {
-              prompt: {
-                type: "string",
-                description: "The detailed prompt for image generation.",
-              },
+    tools.push({
+      type: "function",
+      function: {
+        name: "generate_image",
+        description: "Generate an image based on the user's prompt.",
+        parameters: {
+          type: "object",
+          properties: {
+            prompt: {
+              type: "string",
+              description: "The detailed prompt for image generation.",
             },
-            required: ["prompt"],
           },
+          required: ["prompt"],
         },
       },
-    ];
+    });
+  }
+
+  if (selectedTools.includes('web_search') && search_service === 'tavily' && tavily_api_key) {
+    tools.push({
+      type: "function",
+      function: {
+        name: "web_search",
+        description: "Search the web for real-time information using Tavily.",
+        parameters: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description: "The search query.",
+            },
+          },
+          required: ["query"],
+        },
+      },
+    });
+  }
+
+  if (tools.length > 0) {
+    requestBody.tools = tools;
   }
 
   try {
@@ -236,10 +299,50 @@ export async function fetchOpenAIChatStream(
       }
     }
     
+    if (toolName === "web_search" && accumulatedToolArguments) {
+      try {
+        const args = parseToolArguments(accumulatedToolArguments);
+        const query = args.query as string | undefined;
+        if (query && search_service === 'tavily' && tavily_api_key) {
+          const loadingText = `\n\n_Searching the web for "${query}"..._\n`;
+          onChunk(accumulatedText + loadingText);
+          
+          const searchResults = await searchTavily(query, tavily_api_key);
+          
+          const resultsMarkdown = searchResults.results.map((r, index) => 
+            `**${index + 1}. [${r.title}](${r.url})**\n${r.content}`
+          ).join('\n\n');
+          
+          const searchLoadingText = `\n\n<details>\n<summary>${searchResults.results.length} Web Search Results for "${query}"</summary>\n\n<div className="p-4 text-sm space-y-4">\n\n${resultsMarkdown}\n\n</div>\n</details>\n\n`;
+          onChunk(accumulatedText + searchLoadingText);
+
+          // Recursively call to get the final answer based on search results
+          const newMessages: Pick<Message, 'role' | 'message_content' | 'images' | 'attachments'>[] = [
+            ...messages,
+            { role: "assistant" as const, message_content: accumulatedText },
+            { role: "user" as const, message_content: `Web search results for "${query}":\n\n${resultsMarkdown}\n\nPlease provide a comprehensive answer based on these results.` }
+          ];
+
+          return fetchOpenAIChatStream(
+            newMessages,
+            selectedTools.filter(t => t !== 'web_search'), // Avoid infinite search loops
+            (newText, newMetadata) => onChunk(accumulatedText + searchLoadingText + newText, newMetadata),
+            onDone,
+            onError
+          );
+        }
+      } catch (e) {
+        console.error("Web search tool failed", e);
+        accumulatedText += `\n\n*Web search failed: ${e instanceof Error ? e.message : String(e)}*\n`;
+        onChunk(accumulatedText);
+      }
+    }
+
     if (toolName === "generate_image" && accumulatedToolArguments) {
       try {
-        const args = JSON.parse(accumulatedToolArguments);
-        if (args.prompt) {
+        const args = parseToolArguments(accumulatedToolArguments);
+        const prompt = args.prompt as string | undefined;
+        if (prompt) {
           const loadingText = `\n\n_Generating image..._\n`;
           onChunk(accumulatedText + loadingText);
           
@@ -255,7 +358,7 @@ export async function fetchOpenAIChatStream(
             headers: imgHeaders,
             body: JSON.stringify({
               model: image_generation_model || "dall-e-3",
-              prompt: args.prompt,
+              prompt: prompt,
               n: 1,
               size: "1024x1024",
             }),
