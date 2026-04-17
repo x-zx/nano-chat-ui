@@ -10,6 +10,6 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  // Only allow environment variables starting with DEFAULT_
-  envPrefix: 'DEFAULT_',
+  // Only allow environment variables starting with DEFAULT_ and APP_
+  envPrefix: ['DEFAULT_', 'APP_'],
 })

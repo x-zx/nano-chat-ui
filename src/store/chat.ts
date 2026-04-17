@@ -20,6 +20,7 @@ export interface Message {
     prompt_tokens: number;
     completion_tokens: number;
     total_tokens: number;
+    cost?: number;
   };
   model?: string;
   created_at: number; // Timestamp

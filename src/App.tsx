@@ -41,6 +41,11 @@ function App() {
   const { i18n } = useTranslation();
 
   useEffect(() => {
+    const appName = import.meta.env.APP_NAME || 'NanoChatUI';
+    document.title = appName;
+  }, []);
+
+  useEffect(() => {
     if (language) {
       i18n.changeLanguage(language);
     }

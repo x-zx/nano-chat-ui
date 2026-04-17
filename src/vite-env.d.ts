@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly APP_NAME?: string
   readonly DEFAULT_BASE_URL?: string
   readonly DEFAULT_MODELS?: string
   readonly DEFAULT_MODEL_NAME?: string

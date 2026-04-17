@@ -40,7 +40,7 @@ function parseToolArguments(args: string): Record<string, unknown> {
 export async function fetchOpenAIChatStream(
   messages: Pick<Message, 'role' | 'message_content' | 'images' | 'attachments'>[],
   selectedTools: string[],
-  onChunk: (text: string, metadata?: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string, images?: string[] }) => void,
+  onChunk: (text: string, metadata?: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number, cost?: number }, model?: string, reasoning_content?: string, images?: string[] }) => void,
   onDone: () => void,
   onError: (error: Error) => void
 ) {
@@ -213,7 +213,7 @@ export async function fetchOpenAIChatStream(
             try {
               const data = JSON.parse(line.slice(6));
               
-              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }, model?: string, reasoning_content?: string, images?: string[] } = {};
+              const metadata: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number, cost?: number }, model?: string, reasoning_content?: string, images?: string[] } = {};
               if (data.usage) {
                 metadata.usage = data.usage;
               }

@@ -307,7 +307,7 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                     >
                       <div className="flex flex-col gap-2 min-w-[160px]">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-muted-foreground">{t('chat.model', 'Model')}</span>
+                          <span className="text-muted-foreground">Model</span>
                           <span className="font-mono text-foreground font-medium">{model || 'Unknown'}</span>
                         </div>
                         {usage && (
@@ -315,16 +315,22 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                             <div className="h-px w-full bg-border/40 my-0.5" />
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-muted-foreground">Prompt</span>
-                              <span className="font-mono text-muted-foreground tabular-nums">{usage.prompt_tokens?.toLocaleString() || 0}</span>
+                              <span className="font-mono text-foreground tabular-nums">{usage.prompt_tokens?.toLocaleString() || 0}</span>
                             </div>
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-muted-foreground">Completion</span>
-                              <span className="font-mono text-muted-foreground tabular-nums">{usage.completion_tokens?.toLocaleString() || 0}</span>
+                              <span className="font-mono text-foreground tabular-nums">{usage.completion_tokens?.toLocaleString() || 0}</span>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                              <span className="text-muted-foreground font-medium text-foreground">Total</span>
+                              <span className="text-muted-foreground font-medium">Total</span>
                               <span className="font-mono font-medium text-foreground tabular-nums">{usage.total_tokens?.toLocaleString() || 0}</span>
                             </div>
+                            {usage.cost !== undefined && (
+                              <div className="flex items-center justify-between gap-4">
+                                <span className="text-muted-foreground font-medium">Cost</span>
+                                <span className="font-mono font-medium text-foreground tabular-nums">{parseFloat(usage.cost.toFixed(6))}</span>
+                              </div>
+                            )}
                           </>
                         )}
                       </div>
