@@ -1,10 +1,10 @@
 /**
- * 压缩图片
- * @param file 原始图片文件
- * @param maxWidth 最大宽度
- * @param maxHeight 最大高度
- * @param quality 压缩质量 (0-1)
- * @returns 压缩后的 base64 字符串
+ * Compress image
+ * @param file Original image file
+ * @param maxWidth Maximum width
+ * @param maxHeight Maximum height
+ * @param quality Compression quality (0-1)
+ * @returns Compressed base64 string
  */
 export async function compressImage(
   file: File,
@@ -23,7 +23,7 @@ export async function compressImage(
         let width = img.width;
         let height = img.height;
 
-        // 计算压缩后的尺寸
+        // Calculate compressed dimensions
         if (width > height) {
           if (width > maxWidth) {
             height = Math.round((height * maxWidth) / width);
@@ -47,7 +47,7 @@ export async function compressImage(
 
         ctx.drawImage(img, 0, 0, width, height);
 
-        // 转换为 base64
+        // Convert to base64
         const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
         resolve(compressedBase64);
       };

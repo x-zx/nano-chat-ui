@@ -6,10 +6,8 @@
     </linearGradient>
   </defs>
 
-  <!-- favicon 使用圆角底板，更适合浏览器标签展示 -->
   <rect width="512" height="512" rx="128" fill="#09090B"/>
 
-  <!-- 对话气泡轮廓 -->
   <path
     d="M152 132H360C394.242 132 422 159.758 422 194V281C422 315.242 394.242 343 360 343H246L184 392V343H152C117.758 343 90 315.242 90 281V194C90 159.758 117.758 132 152 132Z"
     stroke="url(#frame)"
@@ -17,7 +15,6 @@
     stroke-linejoin="round"
   />
 
-  <!-- 核心 N 字标 -->
   <path
     d="M178 336V176L334 336V176"
     stroke="#FAFAFA"
@@ -26,7 +23,6 @@
     stroke-linejoin="round"
   />
 
-  <!-- 蓝色信号点 -->
   <circle cx="368" cy="154" r="34" fill="#3B82F6" opacity="0.12"/>
   <circle cx="368" cy="154" r="21" fill="#3B82F6"/>
 </svg>

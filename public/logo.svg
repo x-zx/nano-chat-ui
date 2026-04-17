@@ -6,10 +6,8 @@
     </linearGradient>
   </defs>
 
-  <!-- 深色底板，保持克制和高级感 -->
   <rect width="512" height="512" fill="#09090B"/>
 
-  <!-- 对话气泡轮廓，用低对比描边表达 chat 属性 -->
   <path
     d="M152 132H360C394.242 132 422 159.758 422 194V281C422 315.242 394.242 343 360 343H246L184 392V343H152C117.758 343 90 315.242 90 281V194C90 159.758 117.758 132 152 132Z"
     stroke="url(#frame)"
@@ -17,7 +15,6 @@
     stroke-linejoin="round"
   />
 
-  <!-- 字母 N 主体，简洁直接 -->
   <path
     d="M178 336V176L334 336V176"
     stroke="#FAFAFA"
@@ -26,7 +23,6 @@
     stroke-linejoin="round"
   />
 
-  <!-- 蓝色信号点，增强 AI 与在线对话感 -->
   <circle cx="368" cy="154" r="34" fill="#3B82F6" opacity="0.12"/>
   <circle cx="368" cy="154" r="21" fill="#3B82F6"/>
 </svg>
