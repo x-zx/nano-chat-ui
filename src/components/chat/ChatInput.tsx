@@ -250,6 +250,11 @@ export function ChatInput() {
     setSelectedAttachments([]);
     setIsLoading(true);
 
+    // Stop recording when sending message
+    if (isRecording) {
+      stopRecording();
+    }
+
     // 1. Add user message
     addMessage(target_session_id, {
       role: "user",
@@ -398,7 +403,7 @@ export function ChatInput() {
                   variant="ghost"
                   size="icon"
                   className="w-8 h-8 rounded-full text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                  title={t('chat.tools', '工具')}
+                  title={t('chat.tools')}
                 >
                   <Wrench className="w-4 h-4" />
                 </Button>
@@ -413,7 +418,7 @@ export function ChatInput() {
                   disabled={selectedTools.includes('generate_image')}
                 >
                   <ImagePlus className="w-4 h-4 mr-2" />
-                  {t('chat.tool_generate_image', '制作图片')}
+                  {t('chat.tool_generate_image')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -424,7 +429,7 @@ export function ChatInput() {
                 className="flex items-center gap-1.5 text-blue-500 dark:text-blue-400 text-sm font-medium animate-in fade-in zoom-in-95 px-1"
               >
                 {tool === 'generate_image' && <ImagePlus className="w-4 h-4" />}
-                <span>{tool === 'generate_image' ? t('chat.tool_generate_image', '制作图片') : tool}</span>
+                <span>{tool === 'generate_image' ? t('chat.tool_generate_image') : tool}</span>
                 <button 
                   onClick={() => setSelectedTools(selectedTools.filter(t => t !== tool))} 
                   className="hover:bg-blue-500/10 rounded-full p-0.5 transition-colors ml-0.5"

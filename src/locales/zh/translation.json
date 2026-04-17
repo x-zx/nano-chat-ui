@@ -12,6 +12,16 @@
     "system_prompt": "系统提示词 (System Prompt)",
     "system_prompt_placeholder": "你是一个有用的助手...",
     "system_prompt_desc": "自定义助手的行为和系统级提示词。",
+    "task_model": "任务模型 (Task Model)",
+    "task_model_placeholder": "留空使用当前模型",
+    "task_model_desc": "用于标题生成和内容摘要等任务。",
+    "features": "功能",
+    "features_desc": "管理应用内各个功能开关。",
+    "auto_generate_title": "自动生成标题",
+    "auto_generate_title_desc": "开启后，首条消息发送时会自动生成对话标题。",
+    "image_generation": "图片生成 (Image Generation)",
+    "image_generation_desc": "配置生图工具相关选项。",
+    "image_generation_model": "生图模型 (Image Model)",
     "model_params": "模型参数 (Model Parameters)",
     "model_params_desc": "可选。以 JSON 格式提供额外的模型参数（如 temperature, max_tokens）。",
     "appearance": "外观",
@@ -38,6 +48,8 @@
     "config_import_failed": "配置导入失败，请检查链接格式。",
     "danger_zone": "危险操作",
     "danger_zone_desc": "重置或清除您的本地数据。",
+    "data_management": "数据管理",
+    "data_management_desc": "管理您的本地数据和应用设置。",
     "reset_settings": "重置所有设置",
     "reset_settings_confirm": "确定要重置所有设置吗？此操作不可撤销。",
     "clear_data": "清除所有对话数据",
@@ -65,6 +77,8 @@
     "stt_api_failed": "语音识别失败，请检查 API 配置",
     "mic_access_error": "无法访问麦克风，请检查权限设置",
     "api_key_not_configured": "API 密钥未配置，请前往设置。",
-    "thinking_process": "思考过程"
+    "thinking_process": "思考过程",
+    "tools": "工具",
+    "tool_generate_image": "制作图片"
   }
 }

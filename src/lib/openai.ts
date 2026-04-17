@@ -324,7 +324,7 @@ export async function generateChatTitle(firstMessage: string): Promise<string> {
     messages: [
       {
         role: "system",
-        content: "You are a title generator. Generate a concise and relevant title for the following message. Respond with the title only, no quotes, no prefixes, no more than 10 words. IMPORTANT: You must use the same language as the user's message to generate the title."
+        content: "Generate a concise title (max 5 words) for the user's message. Reply with ONLY the title in the same language, no quotes, no prefixes."
       },
       {
         role: "user",

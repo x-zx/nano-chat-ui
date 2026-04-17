@@ -6,7 +6,9 @@ import { useTranslation } from "react-i18next";
 
 // 懒加载页面组件
 const Chat = lazy(() => import("./pages/Chat").then(module => ({ default: module.Chat })));
-const Settings = lazy(() => import("./pages/Settings").then(module => ({ default: module.Settings })));
+
+// 静态导入组件，避免在弹窗时闪烁
+import { Settings } from "./pages/Settings";
 
 function App() {
   const { theme, language } = useSettingsStore();
@@ -90,9 +92,9 @@ function App() {
         }>
           <Routes>
             <Route path="/" element={<Chat />} />
-            <Route path="/settings" element={<Settings />} />
           </Routes>
         </Suspense>
+        <Settings />
       </RootLayout>
     </BrowserRouter>
   );

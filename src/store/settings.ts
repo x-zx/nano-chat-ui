@@ -27,6 +27,8 @@ interface SettingsState {
   sidebar_collapsed: boolean;
   // Model parameters (JSON string)
   model_params: string;
+  // Settings modal state
+  is_settings_open: boolean;
   // Update settings method
   setSettings: (settings: Partial<Omit<SettingsState, 'setSettings' | 'resetSettings'>>) => void;
   // Reset settings method
@@ -54,6 +56,7 @@ const DEFAULT_SETTINGS: Omit<SettingsState, 'setSettings' | 'resetSettings'> = {
   language: 'zh', // Default language
   sidebar_collapsed: false, // Not collapsed by default
   model_params: '', // Default empty JSON object
+  is_settings_open: false, // Not open by default
 };
 
 export const useSettingsStore = create<SettingsState>()(

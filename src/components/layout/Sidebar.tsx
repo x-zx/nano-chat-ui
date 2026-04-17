@@ -116,7 +116,7 @@ function SessionItem({ session, isActive, isChatPage }: { session: Session, isAc
 export function Sidebar({ className, isMobile, onClose }: { className?: string, isMobile?: boolean, onClose?: () => void }) {
   const { t } = useTranslation();
   const { sessions, active_session_id, createSession } = useChatStore();
-  const { setSettings } = useSettingsStore();
+  const { sidebar_collapsed, setSettings } = useSettingsStore();
   const navigate = useNavigate();
   const location = useLocation();
   const is_chat_page = location.pathname === "/";
@@ -134,7 +134,7 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
   }, [sessions]);
 
   return (
-    <div className={`flex flex-col h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-border dark:border-white/[0.08] ${className}`}>
+    <div className={`flex flex-col h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-border dark:border-white/[0.08] ${className || ''}`}>
       {/* Header */}
       <div className="p-3 flex flex-col gap-2">
         <div className="flex justify-between items-center px-1">
@@ -225,8 +225,8 @@ export function Sidebar({ className, isMobile, onClose }: { className?: string, 
       <div className="p-3 border-t border-border dark:border-white/[0.08]">
         <Button 
           variant="ghost" 
-          onClick={() => navigate("/settings")}
-          className={`w-full justify-start gap-2 h-10 px-2 font-normal hover:bg-black/5 dark:hover:bg-white/5 ${location.pathname === "/settings" ? "bg-black/5 dark:bg-white/5" : ""}`}
+          onClick={() => setSettings({ is_settings_open: true })}
+          className="w-full justify-start gap-2 h-10 px-2 font-normal hover:bg-black/5 dark:hover:bg-white/5"
         >
           <Settings className="w-4 h-4" />
           <span className="text-sm">{t('sidebar.settings')}</span>
@@ -246,7 +246,7 @@ export function MobileSidebar() {
           <Menu className="w-5 h-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="p-0 w-64" showCloseButton={false}>
+      <SheetContent side="left" className="p-0 w-64 border-none" showCloseButton={false}>
         <Sidebar isMobile onClose={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
