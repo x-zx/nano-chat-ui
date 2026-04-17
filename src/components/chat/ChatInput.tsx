@@ -6,6 +6,7 @@ import { useChatStore } from "@/store/chat";
 import { useSettingsStore } from "@/store/settings";
 import { fetchOpenAIChatStream, fetchOpenAITranscription, generateChatTitle } from "@/lib/openai";
 import { parseFileToMarkdown } from "@/lib/file-parser";
+import { compressImage } from "@/lib/image-utils";
 import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "react-i18next";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -84,14 +85,33 @@ export function ChatInput() {
     
     for (const file of Array.from(files)) {
       if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const result = event.target?.result as string;
-          if (result) {
-            setSelectedImages(prev => [...prev, result]);
+        // If file is larger than 1MB, compress it
+        if (file.size > 1024 * 1024) {
+          try {
+            const compressed = await compressImage(file);
+            setSelectedImages(prev => [...prev, compressed]);
+          } catch (err) {
+            console.error("Failed to compress image:", err);
+            // Fallback to original
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              const result = event.target?.result as string;
+              if (result) {
+                setSelectedImages(prev => [...prev, result]);
+              }
+            };
+            reader.readAsDataURL(file);
           }
-        };
-        reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            const result = event.target?.result as string;
+            if (result) {
+              setSelectedImages(prev => [...prev, result]);
+            }
+          };
+          reader.readAsDataURL(file);
+        }
       } else {
         // Document parsing
         const { text } = await parseFileToMarkdown(file);
