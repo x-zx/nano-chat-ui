@@ -45,6 +45,25 @@ function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    // Hide the loading animation after the first paint
+    const hideLoading = () => {
+      const rootLoading = document.getElementById("root-loading");
+      if (rootLoading) {
+        rootLoading.style.transition = "opacity 0.3s ease-out";
+        rootLoading.style.opacity = "0";
+        setTimeout(() => {
+          rootLoading.style.display = "none";
+        }, 300);
+      }
+    };
+
+    // Ensure it's hidden after React has finished its initial render and paint
+    requestAnimationFrame(() => {
+      requestAnimationFrame(hideLoading);
+    });
+  }, []);
+
   // Handle config import via hash link
   useEffect(() => {
     const hash = window.location.hash.slice(1);
@@ -82,14 +101,7 @@ function App() {
   return (
     <BrowserRouter>
       <RootLayout>
-        <Suspense fallback={
-          <div className="flex-1 flex flex-col items-center justify-center bg-background">
-            <div 
-              className="w-7 h-7 rounded-full border-[1.5px] border-transparent border-t-foreground border-r-foreground animate-spin" 
-              style={{ animationTimingFunction: 'cubic-bezier(0.6, 0.2, 0.4, 0.8)', animationDuration: '0.8s' }} 
-            />
-          </div>
-        }>
+        <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Chat />} />
           </Routes>

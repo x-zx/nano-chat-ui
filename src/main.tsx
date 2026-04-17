@@ -10,9 +10,3 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
-
-// Remove entry file loading animation
-const rootLoading = document.getElementById('root-loading');
-if (rootLoading) {
-  rootLoading.style.display = 'none';
-}
