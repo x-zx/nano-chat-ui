@@ -45,9 +45,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>x-chat</title>
-    <!-- 提前预加载入口模块，减少首屏白屏时间
-         module 脚本本身就是 defer 执行的，无需再加 defer 属性 -->
-    <link rel="modulepreload" href="/src/main.tsx" />
+    <!-- 入口模块由 Vite 统一处理 preload，无需手动添加 -->
     <script type="module" src="/src/main.tsx"></script>
   </head>
 <body>
