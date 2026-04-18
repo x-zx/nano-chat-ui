@@ -67,6 +67,26 @@ You can customize the application behavior using environment variables. Create a
 | `DEFAULT_SYSTEM_PROMPT` | Default system prompt |
 | `DEFAULT_IMAGE_MODEL` | Default image generation model |
 
+### Link Configuration
+
+You can quickly configure the application by passing a Base64-encoded JSON string via the URL hash. This is particularly useful for sharing pre-configured environments with other users.
+
+1. Create a JSON object with your desired settings (keys must match the internal setting names, e.g., `api_key`, `base_url`, `models`, `model`):
+   ```json
+   {
+     "api_key": "sk-...",
+     "base_url": "https://api.openai.com/v1",
+     "models": "gpt-4o,gpt-4-turbo",
+     "model": "gpt-4o"
+   }
+   ```
+2. Encode the JSON string to Base64.
+3. Append it to your application URL using the `#config=` prefix:
+   ```text
+   https://your-app-domain.com/#config=ey...
+   ```
+
+When a user opens this link, the configuration will be automatically imported and saved to their local settings.
 
 ## 📦 Tech Stack
 

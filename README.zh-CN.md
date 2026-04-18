@@ -67,6 +67,27 @@ Nano Chat UI 是一款轻量、简洁且现代的基于 Web 的 AI 聊天界面�
 | `DEFAULT_SYSTEM_PROMPT` | 默认系统提示词 (System Prompt) |
 | `DEFAULT_IMAGE_MODEL` | 默认图像生成模型 |
 
+### 链接配置
+
+您可以通过 URL Hash 传递 Base64 编码的 JSON 字符串来快速配置应用程序。这对于与其他用户共享预配置的环境非常有用。
+
+1. 创建包含所需设置的 JSON 对象（键名需匹配内部设置名称，例如 `api_key`、`base_url`、`models`、`model`）：
+   ```json
+   {
+     "api_key": "sk-...",
+     "base_url": "https://api.openai.com/v1",
+     "models": "gpt-4o,gpt-4-turbo",
+     "model": "gpt-4o"
+   }
+   ```
+2. 将该 JSON 字符串进行 Base64 编码。
+3. 使用 `#config=` 前缀将其附加到应用程序的 URL 后：
+   ```text
+   https://your-app-domain.com/#config=ey...
+   ```
+
+当用户打开此链接时，配置将被自动导入并保存到其本地设置中。
+
 ## 📦 技术栈
 
 - **前端框架**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
