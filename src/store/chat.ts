@@ -51,13 +51,31 @@ interface ChatState {
   addMessage: (sessionId: string, message: Omit<Message, 'message_id' | 'created_at'>) => string;
   updateMessage: (sessionId: string, messageId: string, content: string, metadata?: Partial<Message>) => void;
   clearMessages: (sessionId: string) => void;
+  // Generation state
+  isLoading: boolean;
+  setIsLoading: (loading: boolean) => void;
+  abortController: AbortController | null;
+  setAbortController: (controller: AbortController | null) => void;
+  stopGeneration: () => void;
 }
 
 export const useChatStore = create<ChatState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       sessions: [],
       active_session_id: null,
+      isLoading: false,
+      abortController: null,
+
+      setIsLoading: (loading) => set({ isLoading: loading }),
+      setAbortController: (controller) => set({ abortController: controller }),
+      stopGeneration: () => {
+        const { abortController } = get();
+        if (abortController) {
+          abortController.abort();
+          set({ abortController: null, isLoading: false });
+        }
+      },
 
       // Create new session
       createSession: () => {
@@ -161,6 +179,22 @@ export const useChatStore = create<ChatState>()(
     {
       name: 'chat-ui-sessions', // Storage key name in IndexedDB
       storage: createJSONStorage(() => localforageStorage),
+      partialize: (state) => ({
+        sessions: state.sessions,
+        active_session_id: state.active_session_id,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          // Clean up empty generating messages when rehydrating
+          state.sessions.forEach(session => {
+            session.messages.forEach(m => {
+              if (m.role === 'assistant' && !m.message_content && !m.reasoning_content && (!m.images || m.images.length === 0)) {
+                m.message_content = "**Error:** Request interrupted";
+              }
+            });
+          });
+        }
+      }
     }
   )
 );

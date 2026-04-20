@@ -4,7 +4,7 @@ import { ChatMessage } from "@/components/chat/ChatMessage";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChatStore } from "@/store/chat";
 import { fetchOpenAIChatStream } from "@/lib/openai";
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useMemo, useRef, useEffect } from "react";
 import { MoreHorizontal, Download, PanelLeftOpen, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,8 +19,7 @@ import { useSettingsStore } from "@/store/settings";
 
 export function Chat() {
   const { t } = useTranslation();
-  const { sessions, active_session_id, updateMessage, createSession } = useChatStore();
-  const [isLoading, setIsLoading] = useState(false);
+  const { sessions, active_session_id, updateMessage, createSession, isLoading, setIsLoading, setAbortController } = useChatStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { sidebar_collapsed, setSettings } = useSettingsStore();
 
@@ -78,6 +77,9 @@ export function Chat() {
     // Clear the current message content and metadata
     updateMessage(active_session_id, messageId, "", { reasoning_content: undefined, usage: undefined, model: undefined });
 
+    const abortController = new AbortController();
+    setAbortController(abortController);
+
     try {
       await fetchOpenAIChatStream(
         contextMessages,
@@ -87,15 +89,32 @@ export function Chat() {
         },
         () => {
           setIsLoading(false);
+          setAbortController(null);
         },
         (error: Error) => {
+          if (error.name === 'AbortError') {
+            setIsLoading(false);
+            setAbortController(null);
+            
+            const currentSession = useChatStore.getState().sessions.find((s) => s.session_id === active_session_id);
+            const currentMessage = currentSession?.messages.find((m) => m.message_id === messageId);
+            if (currentMessage && !currentMessage.message_content && !currentMessage.reasoning_content && (!currentMessage.images || currentMessage.images.length === 0)) {
+              updateMessage(active_session_id, messageId, "**Error:** Aborted");
+            }
+            return;
+          }
           updateMessage(active_session_id, messageId, `**Error:** ${error.message}`);
           setIsLoading(false);
-        }
+          setAbortController(null);
+        },
+        abortController.signal
       );
     } catch (error) {
-      updateMessage(active_session_id, messageId, `**Error:** ${error instanceof Error ? error.message : String(error)}`);
+      if (error instanceof Error && error.name !== 'AbortError') {
+        updateMessage(active_session_id, messageId, `**Error:** ${error instanceof Error ? error.message : String(error)}`);
+      }
       setIsLoading(false);
+      setAbortController(null);
     }
   };
 

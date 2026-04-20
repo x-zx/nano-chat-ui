@@ -42,7 +42,8 @@ export async function fetchOpenAIChatStream(
   selectedTools: string[],
   onChunk: (text: string, metadata?: { usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number, cost?: number }, model?: string, reasoning_content?: string, images?: string[] }) => void,
   onDone: () => void,
-  onError: (error: Error) => void
+  onError: (error: Error) => void,
+  signal?: AbortSignal
 ) {
   const { 
     api_key, base_url, model, system_prompt, image_generation_model, model_params,
@@ -202,6 +203,7 @@ export async function fetchOpenAIChatStream(
       method: "POST",
       headers,
       body: JSON.stringify(requestBody),
+      signal,
     });
 
     if (!response.ok) {
@@ -350,7 +352,8 @@ export async function fetchOpenAIChatStream(
             selectedTools.filter(t => t !== 'web_search'), // Avoid infinite search loops
             (newText, newMetadata) => onChunk(accumulatedText + searchLoadingText + newText, newMetadata),
             onDone,
-            onError
+            onError,
+            signal
           );
         }
       } catch (e) {
@@ -384,6 +387,7 @@ export async function fetchOpenAIChatStream(
               n: 1,
               size: "1024x1024",
             }),
+            signal,
           });
           
           if (!imgResponse.ok) {

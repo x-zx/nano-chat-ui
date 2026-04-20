@@ -56,7 +56,6 @@ export function ChatInput() {
   const { t } = useTranslation();
   const [input, setInput] = useState("");
   const [isComposing, setIsComposing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -69,7 +68,7 @@ export function ChatInput() {
   const audioChunksRef = useRef<Blob[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
-  const { active_session_id, addMessage, updateMessage, createSession } = useChatStore();
+  const { active_session_id, addMessage, updateMessage, createSession, isLoading, setIsLoading, setAbortController, stopGeneration } = useChatStore();
   const { stt_method, search_service, tavily_api_key } = useSettingsStore();
 
   useEffect(() => {
@@ -309,21 +308,52 @@ export function ChatInput() {
       message_content: "",
     });
 
+    const abortController = new AbortController();
+    setAbortController(abortController);
+
     // 4. Fetch stream
-    await fetchOpenAIChatStream(
-      contextMessages,
-      selectedTools,
-      (textChunk, metadata) => {
-        updateMessage(target_session_id!, assistantMessageId, textChunk, metadata);
-      },
-      () => {
-        setIsLoading(false);
-      },
-      (error: Error) => {
+    try {
+      await fetchOpenAIChatStream(
+        contextMessages,
+        selectedTools,
+        (textChunk, metadata) => {
+          updateMessage(target_session_id!, assistantMessageId, textChunk, metadata);
+        },
+        () => {
+          setIsLoading(false);
+          setAbortController(null);
+        },
+        (error: Error) => {
+          if (error.name === 'AbortError') {
+            setIsLoading(false);
+            setAbortController(null);
+            
+            // If the message is completely empty, update it so it doesn't show the loading animation
+            const currentSession = useChatStore.getState().sessions.find((s) => s.session_id === target_session_id);
+            const currentMessage = currentSession?.messages.find((m) => m.message_id === assistantMessageId);
+            if (currentMessage && !currentMessage.message_content && !currentMessage.reasoning_content && (!currentMessage.images || currentMessage.images.length === 0)) {
+              updateMessage(target_session_id!, assistantMessageId, "**Error:** Aborted");
+            }
+            return;
+          }
+          updateMessage(target_session_id!, assistantMessageId, `**Error:** ${error.message}`);
+          setIsLoading(false);
+          setAbortController(null);
+        },
+        abortController.signal
+      );
+    } catch (error) {
+      // Catch any synchronous errors that might be thrown before the stream starts
+      if (error instanceof Error && error.name !== 'AbortError') {
         updateMessage(target_session_id!, assistantMessageId, `**Error:** ${error.message}`);
-        setIsLoading(false);
       }
-    );
+      setIsLoading(false);
+      setAbortController(null);
+    }
+  };
+
+  const handleStop = () => {
+    stopGeneration();
   };
 
   return (
@@ -475,14 +505,25 @@ export function ChatInput() {
             ))}
           </div>
           
-          <Button 
-            disabled={(input.trim() === "" && selectedImages.length === 0 && selectedAttachments.length === 0) || isLoading}
-            onClick={handleSubmit}
-            size="icon" 
-            className="w-8 h-8 rounded-full bg-primary text-primary-foreground transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:scale-100"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </Button>
+          {isLoading ? (
+            <Button 
+              onClick={handleStop}
+              size="icon" 
+              className="group relative w-8 h-8 rounded-full bg-primary text-primary-foreground transition-all duration-300 shadow-sm hover:bg-primary/90"
+              title={t('chat.stop', 'Stop')}
+            >
+              <div className="w-2.5 h-2.5 rounded-[2px] bg-current group-hover:scale-90 transition-transform duration-300" />
+            </Button>
+          ) : (
+            <Button 
+              disabled={input.trim() === "" && selectedImages.length === 0 && selectedAttachments.length === 0}
+              onClick={handleSubmit}
+              size="icon" 
+              className="w-8 h-8 rounded-full bg-primary text-primary-foreground transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:scale-100"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </Button>
+          )}
         </div>
       </div>
       

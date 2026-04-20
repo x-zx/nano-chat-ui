@@ -17,7 +17,7 @@ const PREDEFINED_MODELS = [
 const CACHE_KEY = 'chat-ui-api-models-cache';
 
 export function ModelSelector() {
-  const { model, models: settingsModels, setSettings } = useSettingsStore();
+  const { model, models: settingsModels, api_key, base_url, setSettings } = useSettingsStore();
   const [apiModels, setApiModels] = useState<{ id: string; name?: string }[]>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -41,13 +41,15 @@ export function ModelSelector() {
       })
       .catch((err) => {
         console.error("Failed to fetch models:", err);
+        if (isMounted) {
+          setApiModels([]);
+          localStorage.removeItem(CACHE_KEY);
+        }
       });
     return () => {
       isMounted = false;
     };
-  }, [settingsModels]); // refetch when settings change, or maybe just once? Actually just once or when api key changes. 
-  // We can just rely on the fact that if api config changes, the user probably refreshed or something. Let's just fetch once on mount.
-  // We could add `useSettingsStore(s => s.api_key)` to deps but for simplicity let's just fetch on mount.
+  }, [settingsModels, api_key, base_url]);
   
   const displayModels = useMemo(() => {
     // 1. If models are configured in settings
