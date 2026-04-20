@@ -49,8 +49,30 @@ export async function fetchOpenAIChatStream(
     search_service, tavily_api_key
   } = useSettingsStore.getState();
 
+  let formattedSystemPrompt = system_prompt;
+  if (formattedSystemPrompt) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+    
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    const timeStr = `${hours}:${minutes}:${seconds}`;
+    
+    const dateTimeStr = `${dateStr} ${timeStr}`;
+
+    formattedSystemPrompt = formattedSystemPrompt
+      .replace(/\{\{DATETIME\}\}/g, dateTimeStr)
+      .replace(/\{\{DATE\}\}/g, dateStr)
+      .replace(/\{\{TIME\}\}/g, timeStr)
+      .replace(/\{\{MODEL\}\}/g, model);
+  }
+
   const formattedMessages = [
-    ...(system_prompt ? [{ role: "system", content: system_prompt }] : []),
+    ...(formattedSystemPrompt ? [{ role: "system", content: formattedSystemPrompt }] : []),
     ...messages.map((m) => {
       const contentParts: { type: string; text?: string; image_url?: { url: string } }[] = [{ type: "text", text: m.message_content }];
       let hasComplexContent = false;

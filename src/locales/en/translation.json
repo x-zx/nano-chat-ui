@@ -11,7 +11,7 @@
     "model": "Default Model",
     "system_prompt": "System Prompt",
     "system_prompt_placeholder": "You are a helpful assistant...",
-    "system_prompt_desc": "Customize the assistant's behavior and system-level prompt.",
+    "system_prompt_desc": "Customize the assistant's behavior and system-level prompt. Supports variables: {{DATETIME}}, {{DATE}}, {{TIME}}, {{MODEL}}",
     "task_model": "Task Model",
     "task_model_placeholder": "Leave empty to use current model",
     "task_model_desc": "Used for tasks like title generation and summarization.",

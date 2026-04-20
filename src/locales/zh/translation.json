@@ -11,7 +11,7 @@
     "model": "默认模型 (Default Model)",
     "system_prompt": "系统提示词 (System Prompt)",
     "system_prompt_placeholder": "你是一个有用的助手...",
-    "system_prompt_desc": "自定义助手的行为和系统级提示词。",
+    "system_prompt_desc": "自定义助手的行为和系统级提示词。支持变量：{{DATETIME}}, {{DATE}}, {{TIME}}, {{MODEL}}",
     "task_model": "任务模型 (Task Model)",
     "task_model_placeholder": "留空使用当前模型",
     "task_model_desc": "用于标题生成和内容摘要等任务。",
