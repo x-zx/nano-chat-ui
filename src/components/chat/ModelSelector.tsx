@@ -17,7 +17,7 @@ const PREDEFINED_MODELS = [
 const CACHE_KEY = 'chat-ui-api-models-cache';
 
 export function ModelSelector() {
-  const { model, models: settingsModels, api_key, base_url, setSettings } = useSettingsStore();
+  const { model, models: settingsModels, api_key, base_url, is_settings_open, setSettings } = useSettingsStore();
   const [apiModels, setApiModels] = useState<{ id: string; name?: string }[]>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -31,6 +31,11 @@ export function ModelSelector() {
   });
 
   useEffect(() => {
+    // Prevent fetching models while settings modal is open to avoid excessive requests
+    if (is_settings_open) {
+      return;
+    }
+
     let isMounted = true;
     fetchOpenAIModels()
       .then((data) => {
@@ -49,7 +54,7 @@ export function ModelSelector() {
     return () => {
       isMounted = false;
     };
-  }, [settingsModels, api_key, base_url]);
+  }, [settingsModels, api_key, base_url, is_settings_open]);
   
   const displayModels = useMemo(() => {
     // 1. If models are configured in settings
