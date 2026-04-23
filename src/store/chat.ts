@@ -155,19 +155,44 @@ export const useChatStore = create<ChatState>()(
       },
 
       // Update message
-      updateMessage: (sessionId, messageId, content, metadata) => set((state) => ({
-        sessions: state.sessions.map(s => 
-          s.session_id === sessionId 
-            ? { 
-                ...s, 
-                messages: s.messages.map(m => 
-                  m.message_id === messageId ? { ...m, message_content: content, ...metadata } : m
-                ),
-                updated_at: Date.now()
-              } 
-            : s
-        )
-      })),
+      updateMessage: (sessionId, messageId, content, metadata) => set((state) => {
+        const sessionIndex = state.sessions.findIndex((session) => session.session_id === sessionId);
+        if (sessionIndex === -1) {
+          return state;
+        }
+
+        const session = state.sessions[sessionIndex];
+        const messageIndex = session.messages.findIndex((message) => message.message_id === messageId);
+        if (messageIndex === -1) {
+          return state;
+        }
+
+        const currentMessage = session.messages[messageIndex];
+        const nextMessage = { ...currentMessage, message_content: content, ...metadata };
+
+        if (
+          currentMessage.message_content === nextMessage.message_content &&
+          currentMessage.reasoning_content === nextMessage.reasoning_content &&
+          currentMessage.images === nextMessage.images &&
+          currentMessage.attachments === nextMessage.attachments &&
+          currentMessage.usage === nextMessage.usage &&
+          currentMessage.model === nextMessage.model
+        ) {
+          return state;
+        }
+
+        const nextMessages = [...session.messages];
+        nextMessages[messageIndex] = nextMessage;
+
+        const nextSessions = [...state.sessions];
+        nextSessions[sessionIndex] = {
+          ...session,
+          messages: nextMessages,
+          updated_at: Date.now(),
+        };
+
+        return { sessions: nextSessions };
+      }),
 
       // Clear all messages in a session
       clearMessages: (sessionId) => set((state) => ({

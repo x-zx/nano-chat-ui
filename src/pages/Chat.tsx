@@ -3,8 +3,9 @@ import { ModelSelector } from "@/components/chat/ModelSelector";
 import { ChatMessage } from "@/components/chat/ChatMessage";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChatStore } from "@/store/chat";
+import { createStreamingMessageController } from "@/lib/streaming-message";
 import { fetchOpenAIChatStream } from "@/lib/openai";
-import { useMemo, useRef, useEffect } from "react";
+import { useMemo, useRef, useEffect, useCallback } from "react";
 import { MoreHorizontal, Download, PanelLeftOpen, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +20,13 @@ import { useSettingsStore } from "@/store/settings";
 
 export function Chat() {
   const { t } = useTranslation();
-  const { sessions, active_session_id, updateMessage, createSession, isLoading, setIsLoading, setAbortController } = useChatStore();
+  const sessions = useChatStore((state) => state.sessions);
+  const active_session_id = useChatStore((state) => state.active_session_id);
+  const updateMessage = useChatStore((state) => state.updateMessage);
+  const createSession = useChatStore((state) => state.createSession);
+  const isLoading = useChatStore((state) => state.isLoading);
+  const setIsLoading = useChatStore((state) => state.setIsLoading);
+  const setAbortController = useChatStore((state) => state.setAbortController);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { sidebar_collapsed, setSettings } = useSettingsStore();
 
@@ -58,7 +65,7 @@ export function Chat() {
     URL.revokeObjectURL(url);
   };
 
-  const handleRetry = async (messageId: string) => {
+  const handleRetry = useCallback(async (messageId: string) => {
     if (!activeSession || !active_session_id || isLoading) return;
     
     // Find the message index to retry
@@ -78,6 +85,7 @@ export function Chat() {
     updateMessage(active_session_id, messageId, "", { reasoning_content: undefined, usage: undefined, model: undefined });
 
     const abortController = new AbortController();
+    const streamController = createStreamingMessageController(active_session_id, messageId);
     setAbortController(abortController);
 
     try {
@@ -85,13 +93,17 @@ export function Chat() {
         contextMessages,
         [], // No tools selected for retry by default, or you can extract them from the message if stored
         (textChunk, metadata) => {
-          updateMessage(active_session_id, messageId, textChunk, metadata);
+          streamController.push(textChunk, metadata);
         },
         () => {
+          const { message_content, ...metadata } = streamController.snapshot();
+          streamController.clear();
+          updateMessage(active_session_id, messageId, message_content, metadata);
           setIsLoading(false);
           setAbortController(null);
         },
         (error: Error) => {
+          streamController.clear();
           if (error.name === 'AbortError') {
             setIsLoading(false);
             setAbortController(null);
@@ -110,13 +122,19 @@ export function Chat() {
         abortController.signal
       );
     } catch (error) {
+      streamController.clear();
       if (error instanceof Error && error.name !== 'AbortError') {
         updateMessage(active_session_id, messageId, `**Error:** ${error instanceof Error ? error.message : String(error)}`);
       }
       setIsLoading(false);
       setAbortController(null);
     }
-  };
+  }, [activeSession, active_session_id, isLoading, setAbortController, setIsLoading, updateMessage]);
+
+  const handleEdit = useCallback((messageId: string, newContent: string) => {
+    if (!activeSession) return;
+    updateMessage(activeSession.session_id, messageId, newContent);
+  }, [activeSession, updateMessage]);
 
   return (
     <div className="flex-1 flex flex-col h-full relative min-h-0 overflow-hidden">
@@ -174,6 +192,8 @@ export function Chat() {
               {activeSession.messages.map((msg, index) => (
                 <ChatMessage 
                   key={msg.message_id}
+                  sessionId={activeSession.session_id}
+                  messageId={msg.message_id}
                   role={msg.role}
                   content={msg.message_content}
                   reasoning_content={msg.reasoning_content}
@@ -181,8 +201,9 @@ export function Chat() {
                   attachments={msg.attachments}
                   usage={msg.usage}
                   model={msg.model}
-                  onRetry={msg.role === 'assistant' && !isLoading ? () => handleRetry(msg.message_id) : undefined}
-                  onEdit={(newContent) => updateMessage(activeSession.session_id, msg.message_id, newContent)}
+                  onRetry={msg.role === 'assistant' ? handleRetry : undefined}
+                  onEdit={handleEdit}
+                  canRetry={msg.role === 'assistant' && !isLoading}
                   isLast={index === activeSession.messages.length - 1}
                 />
               ))}

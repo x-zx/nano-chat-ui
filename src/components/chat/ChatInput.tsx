@@ -4,6 +4,7 @@ import { ArrowUp, Mic, Paperclip, X, Square, FileText, ImagePlus, Wrench, Globe 
 import { useState, useRef, useEffect } from "react";
 import { useChatStore } from "@/store/chat";
 import { useSettingsStore } from "@/store/settings";
+import { createStreamingMessageController } from "@/lib/streaming-message";
 import { fetchOpenAIChatStream, fetchOpenAITranscription, generateChatTitle } from "@/lib/openai";
 import { parseFileToMarkdown } from "@/lib/file-parser";
 import { compressImage } from "@/lib/image-utils";
@@ -309,6 +310,7 @@ export function ChatInput() {
     });
 
     const abortController = new AbortController();
+    const streamController = createStreamingMessageController(target_session_id, assistantMessageId);
     setAbortController(abortController);
 
     // 4. Fetch stream
@@ -317,13 +319,17 @@ export function ChatInput() {
         contextMessages,
         selectedTools,
         (textChunk, metadata) => {
-          updateMessage(target_session_id!, assistantMessageId, textChunk, metadata);
+          streamController.push(textChunk, metadata);
         },
         () => {
+          const { message_content, ...metadata } = streamController.snapshot();
+          streamController.clear();
+          updateMessage(target_session_id!, assistantMessageId, message_content, metadata);
           setIsLoading(false);
           setAbortController(null);
         },
         (error: Error) => {
+          streamController.clear();
           if (error.name === 'AbortError') {
             setIsLoading(false);
             setAbortController(null);
@@ -343,6 +349,7 @@ export function ChatInput() {
         abortController.signal
       );
     } catch (error) {
+      streamController.clear();
       // Catch any synchronous errors that might be thrown before the stream starts
       if (error instanceof Error && error.name !== 'AbortError') {
         updateMessage(target_session_id!, assistantMessageId, `**Error:** ${error.message}`);

@@ -11,11 +11,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Message } from '@/store/chat';
+import { useStreamingChatStore } from '@/store/streaming';
 import { CodeBlock } from './CodeBlock';
 import { MermaidBlock } from './MermaidBlock';
 import { useTranslation } from 'react-i18next';
 
 interface ChatMessageProps {
+  sessionId: string;
+  messageId: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   reasoning_content?: string;
@@ -23,8 +26,9 @@ interface ChatMessageProps {
   attachments?: Message['attachments'];
   usage?: Message['usage'];
   model?: Message['model'];
-  onRetry?: () => void;
-  onEdit?: (newContent: string) => void;
+  onRetry?: (messageId: string) => void;
+  onEdit?: (messageId: string, newContent: string) => void;
+  canRetry?: boolean;
   isLast?: boolean;
 }
 
@@ -106,18 +110,24 @@ const markdownComponents: import('react-markdown').Components = {
 const remarkPluginsList = [remarkGfm, remarkMath];
 const rehypePluginsList = [rehypeRaw, rehypeHighlight, rehypeKatex];
 
-export function ChatMessage({ role, content, reasoning_content, images, attachments, usage, model, onRetry, onEdit, isLast }: ChatMessageProps) {
+function ChatMessageInner({ sessionId, messageId, role, content, reasoning_content, images, attachments, usage, model, onRetry, onEdit, canRetry, isLast }: ChatMessageProps) {
   const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState(content);
+  const streamingMessage = useStreamingChatStore((state) => state.sessions[sessionId]?.[messageId]);
+  const effectiveContent = streamingMessage?.message_content ?? content;
+  const effectiveReasoning = streamingMessage?.reasoning_content ?? reasoning_content;
+  const effectiveImages = streamingMessage?.images ?? images;
+  const effectiveUsage = streamingMessage?.usage ?? usage;
+  const effectiveModel = streamingMessage?.model ?? model;
+  const [editContent, setEditContent] = useState(effectiveContent);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isUser = role === 'user';
-  const isWaiting = !isUser && !content && !reasoning_content && (!images || images.length === 0);
+  const isWaiting = !isUser && !effectiveContent && !effectiveReasoning && (!effectiveImages || effectiveImages.length === 0);
 
   useEffect(() => {
-    setEditContent(content);
-  }, [content]);
+    setEditContent(effectiveContent);
+  }, [effectiveContent]);
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {
@@ -127,7 +137,7 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
   }, [isEditing, editContent]);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(content);
+    navigator.clipboard.writeText(effectiveContent);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -160,8 +170,8 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                     variant="default" 
                     size="sm" 
                     className="h-8 px-4 text-xs rounded-full" 
-                    onClick={() => { setIsEditing(false); onEdit?.(editContent); }}
-                    disabled={!editContent.trim() || editContent === content}
+                    onClick={() => { setIsEditing(false); onEdit?.(messageId, editContent); }}
+                    disabled={!editContent.trim() || editContent === effectiveContent}
                   >
                     {t('common.save', 'Save')}
                   </Button>
@@ -169,9 +179,9 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
               </div>
             ) : (
               <>
-                {(images && images.length > 0 || (attachments && attachments.length > 0)) && (
+                {(effectiveImages && effectiveImages.length > 0 || (attachments && attachments.length > 0)) && (
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {images?.map((img, i) => (
+                    {effectiveImages?.map((img, i) => (
                       <img 
                         key={i} 
                         src={img} 
@@ -192,7 +202,7 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                     ))}
                   </div>
                 )}
-                <div className="whitespace-pre-wrap break-words overflow-hidden leading-relaxed">{content}</div>
+                <div className="whitespace-pre-wrap break-words overflow-hidden leading-relaxed">{effectiveContent}</div>
               </>
             )}
           </div>
@@ -233,20 +243,20 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
               </div>
             ) : (
               <>
-                {reasoning_content && (
+                {effectiveReasoning && (
                   <details className="mb-4 rounded-lg border border-border/50 bg-muted/30 [&_summary::-webkit-details-marker]:hidden">
                     <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
                       <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[9px] opacity-70">i</span>
                       {t('chat.thinking_process', 'Thinking Process')}
                     </summary>
                     <div className="border-t border-border/50 px-4 py-3 text-sm text-muted-foreground/80 whitespace-pre-wrap font-mono break-words">
-                      {reasoning_content}
+                      {effectiveReasoning}
                     </div>
                   </details>
                 )}
-                {images && images.length > 0 && (
+                {effectiveImages && effectiveImages.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-4">
-                    {images.map((img, i) => (
+                    {effectiveImages.map((img, i) => (
                       <img 
                         key={i} 
                         src={img} 
@@ -261,13 +271,13 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                   <MemoizedReactMarkdown
                     remarkPlugins={remarkPluginsList}
                     rehypePlugins={rehypePluginsList}
-                    components={markdownComponents}
-                    urlTransform={(value: string) => {
+                  components={markdownComponents}
+                  urlTransform={(value: string) => {
                       if (value.startsWith('data:image/')) return value;
                       return value;
                     }}
                   >
-                    {content}
+                    {effectiveContent}
                   </MemoizedReactMarkdown>
                 </div>
               </>
@@ -285,18 +295,18 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                 >
                   {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 </Button>
-                {onRetry && (
+                {onRetry && canRetry && (
                   <Button 
                     variant="ghost" 
                     size="icon" 
                     className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                    onClick={onRetry}
+                    onClick={() => onRetry(messageId)}
                     title={t('chat.regenerate', 'Regenerate response')}
                   >
                     <RotateCcw className="w-4 h-4" />
                   </Button>
                 )}
-                {(usage || model) && (
+                {(effectiveUsage || effectiveModel) && (
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
@@ -311,27 +321,27 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
                       <div className="flex flex-col gap-2 min-w-[160px]">
                         <div className="flex items-center justify-between gap-4">
                           <span className="text-muted-foreground">Model</span>
-                          <span className="font-mono text-foreground font-medium">{model || 'Unknown'}</span>
+                          <span className="font-mono text-foreground font-medium">{effectiveModel || 'Unknown'}</span>
                         </div>
-                        {usage && (
+                        {effectiveUsage && (
                           <>
                             <div className="h-px w-full bg-border/40 my-0.5" />
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-muted-foreground">Prompt</span>
-                              <span className="font-mono text-foreground tabular-nums">{usage.prompt_tokens?.toLocaleString() || 0}</span>
+                              <span className="font-mono text-foreground tabular-nums">{effectiveUsage.prompt_tokens?.toLocaleString() || 0}</span>
                             </div>
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-muted-foreground">Completion</span>
-                              <span className="font-mono text-foreground tabular-nums">{usage.completion_tokens?.toLocaleString() || 0}</span>
+                              <span className="font-mono text-foreground tabular-nums">{effectiveUsage.completion_tokens?.toLocaleString() || 0}</span>
                             </div>
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-muted-foreground font-medium">Total</span>
-                              <span className="font-mono font-medium text-foreground tabular-nums">{usage.total_tokens?.toLocaleString() || 0}</span>
+                              <span className="font-mono font-medium text-foreground tabular-nums">{effectiveUsage.total_tokens?.toLocaleString() || 0}</span>
                             </div>
-                            {usage.cost !== undefined && (
+                            {effectiveUsage.cost !== undefined && (
                               <div className="flex items-center justify-between gap-4">
                                 <span className="text-muted-foreground font-medium">Cost</span>
-                                <span className="font-mono font-medium text-foreground tabular-nums">{parseFloat(usage.cost.toFixed(6))}</span>
+                                <span className="font-mono font-medium text-foreground tabular-nums">{parseFloat(effectiveUsage.cost.toFixed(6))}</span>
                               </div>
                             )}
                           </>
@@ -348,3 +358,17 @@ export function ChatMessage({ role, content, reasoning_content, images, attachme
     </div>
   );
 }
+
+export const ChatMessage = React.memo(ChatMessageInner, (prev, next) => (
+  prev.sessionId === next.sessionId &&
+  prev.messageId === next.messageId &&
+  prev.role === next.role &&
+  prev.content === next.content &&
+  prev.reasoning_content === next.reasoning_content &&
+  prev.images === next.images &&
+  prev.attachments === next.attachments &&
+  prev.usage === next.usage &&
+  prev.model === next.model &&
+  prev.canRetry === next.canRetry &&
+  prev.isLast === next.isLast
+));
